@@ -1,0 +1,9 @@
+# shook
+
+The primary entry of shook, a binary on renki and a library for it. It reads every
+manifest a front hands it with renki-manifest, checks each front table against
+the front's declaration through `shook-schema`, keeps the rows of the event whose
+`when` holds, and runs them in order as a chain by the base's rules: one at a
+time, stdout and stderr passed through, the first non-zero exit stopping the
+chain and being its exit. `shook show` prints the merged rows for a front in
+plain lines and `shook check` says whether everything reads. Unix only.
