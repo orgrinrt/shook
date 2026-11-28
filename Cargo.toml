@@ -1,0 +1,7 @@
+# The workspace: every crate this repository ships, under `mock/crates/`, which
+# is where mockspace reads them from, and none is there before the first design
+# round. Each is published on its own; nothing is
+# published from here.
+[workspace]
+members = []
+resolver = "3"

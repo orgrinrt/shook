@@ -1,0 +1,11 @@
+# A pinned nightly, so `cargo fmt` reproduces what the repository's
+# `rustfmt.toml` describes. Stable silently discards most of that file's keys,
+# which would be a formatting nobody can check.
+#
+# It does not reach consumers. `include` in `Cargo.toml` is an allowlist and
+# this file is not on it, so the published crate carries no toolchain file and
+# builds on whatever the installer already has. `rust-version` is what states
+# the bar for them.
+[toolchain]
+channel = "nightly-2026-05-28"
+components = ["rustfmt", "clippy", "rust-src"]
