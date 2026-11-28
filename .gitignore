@@ -1,0 +1,7 @@
+/target
+.metadata_never_index
+
+# === mockspace-managed build artifacts (do not edit) ===
+# Catch-all: every cargo build dir, including nested ones under benches/,
+# tests/, and research sketches. A leading-slash /target would miss those.
+target/
