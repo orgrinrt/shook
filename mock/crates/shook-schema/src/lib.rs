@@ -1,0 +1,58 @@
+//! The shape of a manifest of hooks, as contracts.
+//!
+//! A manifest is a base `shook.toml` and its layers. Beside `meta`, it holds
+//! its own `name`, a `[shook]` table of the base's own settings, and one table
+//! per front, in which every event of that front is an array of tables, one
+//! table a row. A row has the base keys every front shares, `name`, `run`,
+//! `when`, `paths` and `stdin`, and the keys its front declares, and nothing
+//! else.
+//!
+//! A front declares its events and its row keys in a TOML file of its own,
+//! read here as a [`Declaration`], and [`check`] walks the front's table of a
+//! manifest against it. [`Rows`] walks the rows of one event over the layers,
+//! lowest first, as the merge hands them.
+//!
+//! Everything here is read off a stack `renki-config` has already checked,
+//! over any [`Store`], so this crate reads no file, runs nothing and allocates
+//! nothing; every string it hands out borrows the documents.
+//!
+//! [`Store`]: renki_config::Store
+
+#![no_std]
+#![forbid(unsafe_code)]
+
+mod check;
+mod declaration;
+mod dotted;
+mod refusal;
+mod row;
+mod rows;
+mod stdin;
+mod unchecked;
+
+pub use check::check;
+pub use declaration::{BadDeclaration, Declaration, Event};
+pub use refusal::{BadRow, Fault};
+// What the contracts above hand out of renki-config, named here so a reader
+// takes them from this crate.
+pub use renki_config::{
+    BadLayer,
+    BadMerge,
+    BadStack,
+    BadTable,
+    BadValue,
+    Declared,
+    Got,
+    Layer,
+    ListRun,
+    ListValue,
+    Literal,
+    Meta,
+    Part,
+    Stack,
+    Text,
+};
+pub use row::{Row, RowKeys};
+pub use rows::Rows;
+pub use stdin::{Absent, Stdin};
+pub use unchecked::Unchecked;

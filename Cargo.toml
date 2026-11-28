@@ -1,7 +1,14 @@
 # The workspace: every crate this repository ships, under `mock/crates/`, which
-# is where mockspace reads them from, and none is there before the first design
-# round. Each is published on its own; nothing is
+# is where mockspace reads them from. Each is published on its own; nothing is
 # published from here.
 [workspace]
-members = []
+members = ["mock/crates/*"]
 resolver = "3"
+
+# renki's manifest reading is not on its trunk or the registry yet, so both of
+# its crates come by git at one pinned revision until they are published.
+[workspace.dependencies]
+notko = { version = "0.0.1", default-features = false }
+renki-config = { version = "0.0.2", git = "https://github.com/orgrinrt/renki", rev = "8a018b67718444b5aae3b3c05642160f5933e5fe" }
+renki-manifest = { version = "0.0.1", git = "https://github.com/orgrinrt/renki", rev = "8a018b67718444b5aae3b3c05642160f5933e5fe", features = ["processes"] }
+tomlfuse-parse = { version = "0.0.1-rc.1", git = "https://github.com/orgrinrt/tomlfuse", rev = "cefd5bddd5489c243e25bd4e89fd07a338f385dd" }

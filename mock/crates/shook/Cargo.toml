@@ -1,0 +1,19 @@
+[package]
+name = "shook"
+version = "0.0.1"
+edition = "2024"
+publish = true
+description = "Hooks declared once in a manifest and run by one binary: reads every manifest a front hands it, keeps the rows of an event and runs them as a chain. Unix only."
+license = "MPL-2.0"
+repository = "https://github.com/orgrinrt/shook"
+rust-version = "1.88"
+categories = ["command-line-utilities", "development-tools"]
+keywords = ["hooks", "git-hooks", "manifest", "runner", "toml"]
+include = ["src/**/*.rs", "LICENSE"]
+
+[dependencies]
+notko = { workspace = true }
+renki-config = { workspace = true }
+renki-manifest = { workspace = true }
+shook-schema = { version = "0.0.1", path = "../shook-schema" }
+tomlfuse-parse.workspace = true
