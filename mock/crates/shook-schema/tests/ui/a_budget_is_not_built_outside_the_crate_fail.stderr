@@ -1,5 +1,7 @@
 error[E0451]: field `secs` of struct `Budget` is private
- --> tests/ui/a_budget_is_not_built_outside_the_crate_fail.rs:9:26
-  |
-9 |     let _none = Budget { secs: NonZeroU32::MIN };
-  |                          ^^^^ private field
+  --> tests/ui/a_budget_is_not_built_outside_the_crate_fail.rs:10:9
+   |
+ 9 |     let _none = Budget {
+   |                 ------ in this type
+10 |         secs: NonZeroU32::MIN,
+   |         ^^^^ private field
