@@ -1,0 +1,13 @@
+9cd4524 chore: lock src changelist 202611282048
+2ca7b74 docs: report the first implementation of `shook`
+959c362 fix: grow a short node shelf to what the room's text can need
+f04c767 fix: give the git dependencies on renki their versions
+a778d14 feat: add `shook-schema` and the `shook` binary
+fc74af5 chore: regenerate the docs for the designed crates
+be56a2f chore: open src changelist 202611282048
+6ed58c7 chore: lock doc changelist 202611281959
+cb872ab docs: design the schema and the binary of shook
+f3449fa docs: record the answers to the first round's questions
+7e6738a docs: open the first round on the base, the schema and selection
+8d376d2 chore: stand the repository up on mockspace
+3172f2a chore: start the repository
