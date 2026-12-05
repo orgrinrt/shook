@@ -10,6 +10,7 @@ Descends from `202612050948-xhmp_changelist.doc.lock.md`, which descends from th
 - DELETE `mock/crates/shook-schema/src/dotted.rs`; every reader of a dotted key takes `renki_config::dotted`.
 - CHANGE `mock/crates/shook-schema/src/stdin.rs`: `Stdin` read through `Choice<StdinWords>`, `StdinWords` declared by `choices!`, keeping the map from a word to its variant; `Absent` and `word_of` gone.
 - CHANGE `mock/crates/shook-schema/src/declaration.rs`: `doors` at the front and on every event, `blocks` and `doors` required, `absent` gone, names held to their grammar, `Event<'a, St>` holding its doors, `Doors` walking them; the event's fields read in one place.
+- ADD `mock/crates/shook-schema/src/event.rs`: `Event` and `Doors`, out of `declaration.rs`, which had grown to the file size the repository stops at.
 - CHANGE `mock/crates/shook-schema/src/row.rs`: no newline check; `name` not empty and holding no `/`; `run`'s program not empty.
 - CHANGE `mock/crates/shook-schema/src/refusal.rs`: `NewlineIn` gone; `BadName` and `Unnamed` added.
 - ADD `mock/crates/shook-schema/src/seen.rs`: `FirstSeen` and its `Sighting`, the one walk of a stack's keys answering each name once where first met.

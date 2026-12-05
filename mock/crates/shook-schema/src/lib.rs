@@ -24,6 +24,7 @@
 
 mod check;
 mod declaration;
+mod event;
 mod name;
 mod refusal;
 mod row;
@@ -33,7 +34,8 @@ mod stdin;
 mod unchecked;
 
 pub use check::check;
-pub use declaration::{BadDeclaration, Declaration, Doors, Event};
+pub use declaration::{BadDeclaration, Declaration};
+pub use event::{Doors, Event};
 pub use name::manifest_name;
 pub use refusal::{BadRow, Fault};
 // The types of renki-config the signatures above name, and those these name in

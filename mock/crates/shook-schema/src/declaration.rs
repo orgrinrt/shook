@@ -18,85 +18,8 @@ use renki_config::{
     dotted,
 };
 
-use crate::Stdin;
 use crate::row::base_of;
-
-/// What a declaration says of one event: whether it blocks, the doors it
-/// comes through, whether it touches paths and the stdin its platform fixes.
-pub struct Event<'a, St: Store> {
-    blocks: bool,
-    doors:  St::List<'a>,
-    paths:  bool,
-    stdin:  Maybe<Stdin>,
-}
-
-impl<St: Store> Clone for Event<'_, St> {
-    fn clone(&self) -> Self {
-        *self
-    }
-}
-
-impl<St: Store> Copy for Event<'_, St> {}
-
-impl<St: Store> fmt::Debug for Event<'_, St> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Event")
-            .field("blocks", &self.blocks)
-            .field("doors", &self.doors)
-            .field("paths", &self.paths)
-            .field("stdin", &self.stdin)
-            .finish()
-    }
-}
-
-impl<'a, St: Store> Event<'a, St> {
-    /// Whether the event can stop what it runs for.
-    pub const fn blocks(&self) -> bool {
-        self.blocks
-    }
-
-    /// The front's doors the event comes through, in the declaration's order.
-    pub fn doors(&self) -> Doors<'a, St> {
-        Doors {
-            items: St::items(self.doors),
-        }
-    }
-
-    /// Whether the event touches paths, so a row may name `paths`.
-    pub const fn paths(&self) -> bool {
-        self.paths
-    }
-
-    /// The stdin the platform fixes for the event, where it fixes one; a row
-    /// may set its own only where it does not.
-    pub const fn stdin(&self) -> Maybe<Stdin> {
-        self.stdin
-    }
-}
-
-/// The names of a list of doors, in its order.
-pub struct Doors<'a, St: Store> {
-    items: St::Items<'a>,
-}
-
-impl<St: Store> fmt::Debug for Doors<'_, St> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Doors").finish_non_exhaustive()
-    }
-}
-
-impl<'a, St: Store> Walk for Doors<'a, St> {
-    type Item = &'a str;
-
-    fn step(&mut self) -> Maybe<&'a str> {
-        while let Maybe::Is(item) = self.items.step() {
-            if let Literal::Str(door) = item {
-                return Maybe::Is(door);
-            }
-        }
-        Maybe::Isnt
-    }
-}
+use crate::{Doors, Event, Stdin};
 
 /// Why a declaration does not read, at the dotted key it stands at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -269,9 +192,7 @@ impl<'a, St: Store> Declaration<'a, St> {
 
     /// The front's doors, in the declaration's order.
     pub fn doors(&self) -> Doors<'a, St> {
-        Doors {
-            items: St::items(self.doors),
-        }
+        Doors::of(self.doors)
     }
 
     /// What the declaration says of the event `name`, where it names it.
@@ -296,12 +217,7 @@ impl<'a, St: Store> Declaration<'a, St> {
             },
             Maybe::Isnt => Maybe::Isnt,
         };
-        Maybe::Is(Event {
-            blocks,
-            doors,
-            paths,
-            stdin,
-        })
+        Maybe::Is(Event::new(blocks, doors, paths, stdin))
     }
 
     /// The key `name` a row of this front may carry, as a renki-config row of
