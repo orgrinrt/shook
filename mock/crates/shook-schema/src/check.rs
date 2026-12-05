@@ -1,10 +1,10 @@
 //! A front's table checked against the front's declaration.
 
 use notko::{Maybe, Outcome};
-use renki_config::{Layer, Shape, Stack, Store, Walk, dotted};
+use renki_config::{FirstHeld, Layer, Naming, Shape, Stack, Store, Walk, dotted};
 
 use crate::row::base_of;
-use crate::seen::{FirstSeen, Sighting};
+use crate::unchecked::Top;
 use crate::{BadRow, Declaration, Event, Fault, Row, Rows};
 
 /// Walk the front's table of every layer of `stack` against `declaration`
@@ -133,35 +133,81 @@ fn complete<'a, St: Store>(row: &Row<'a, St>) -> Outcome<(), BadRow<'a, St>> {
     }
 }
 
-/// Two rows of one name among the rows the merge leaves, every event of the
-/// front taken, refused at the second one's name.
+/// Two rows of one name among every row of the manifest the merge leaves, one
+/// of them the front's, refused at the second one's name. `name` is a base
+/// key every row has, so another front's row is read without its
+/// declaration; one whose name does not read is that front's to refuse.
 fn duplicates<'a, St: Store>(
     declaration: &Declaration<'_, St>,
     stack: &Stack<'a, St>,
 ) -> Outcome<(), BadRow<'a, St>> {
     let front = declaration.front();
-    let mut later = FrontRows::new(stack, front);
+    let ours = |row: &Row<'a, St>| dotted::split(row.key()).0 == front;
+    let mut later = ManifestRows::new(stack);
     let mut at = 0;
     while let Maybe::Is(row) = later.step() {
         let name = match row.name() {
-            Outcome::Ok(name) => name,
-            Outcome::Err(e) => return Outcome::Err(e),
+            Outcome::Ok(name) => Maybe::Is(name),
+            Outcome::Err(e) if ours(&row) => return Outcome::Err(e),
+            Outcome::Err(_) => Maybe::Isnt,
         };
-        let mut earlier = FrontRows::new(stack, front);
-        for _ in 0 .. at {
-            let Maybe::Is(before) = earlier.step() else {
-                break;
-            };
-            if let Outcome::Ok(other) = before.name()
-                && other == name
-                && let Maybe::Is((key, _)) = row.get("name")
-            {
-                return Outcome::Err(row.refuse(key, Fault::NamedTwice(name)));
+        if let Maybe::Is(name) = name {
+            let mut earlier = ManifestRows::new(stack);
+            for _ in 0 .. at {
+                let Maybe::Is(before) = earlier.step() else {
+                    break;
+                };
+                if (ours(&row) || ours(&before))
+                    && let Outcome::Ok(other) = before.name()
+                    && other == name
+                    && let Maybe::Is((key, _)) = row.get("name")
+                {
+                    return Outcome::Err(row.refuse(key, Fault::NamedTwice(name)));
+                }
             }
         }
         at += 1;
     }
     Outcome::Ok(())
+}
+
+/// Every row of a manifest the merge leaves: each table at its top but `meta`
+/// and `name`, in the order the layers first hold it, and its rows as
+/// [`FrontRows`] walks them.
+pub(crate) struct ManifestRows<'a, 's, St: Store> {
+    stack:  &'s Stack<'a, St>,
+    fronts: FirstHeld<'a, St, Top<fn(&str) -> bool>>,
+    rows:   Maybe<FrontRows<'a, 's, St>>,
+}
+
+impl<'a, 's, St: Store> ManifestRows<'a, 's, St> {
+    /// The rows of every table of `stack`.
+    pub(crate) fn new(stack: &'s Stack<'a, St>) -> Self {
+        let none: fn(&str) -> bool = |_| false;
+        ManifestRows {
+            stack,
+            fronts: FirstHeld::new(stack.layers(), Top::new(none)),
+            rows: Maybe::Isnt,
+        }
+    }
+}
+
+impl<'a, St: Store> Walk for ManifestRows<'a, '_, St> {
+    type Item = Row<'a, St>;
+
+    fn step(&mut self) -> Maybe<Row<'a, St>> {
+        loop {
+            if let Maybe::Is(rows) = &mut self.rows
+                && let Maybe::Is(row) = rows.step()
+            {
+                return Maybe::Is(row);
+            }
+            let Maybe::Is((front, ..)) = self.fronts.step() else {
+                return Maybe::Isnt;
+            };
+            self.rows = Maybe::Is(FrontRows::new(self.stack, front));
+        }
+    }
 }
 
 /// Every row of a front's table the merge leaves: each event in the order
@@ -170,7 +216,7 @@ fn duplicates<'a, St: Store>(
 pub(crate) struct FrontRows<'a, 's, St: Store> {
     stack:  &'s Stack<'a, St>,
     front:  &'s str,
-    events: FirstSeen<'a, St, EventOf<'s>>,
+    events: FirstHeld<'a, St, EventOf<'s>>,
     rows:   Maybe<Rows<'a, St>>,
 }
 
@@ -180,7 +226,7 @@ impl<'a, 's, St: Store> FrontRows<'a, 's, St> {
         FrontRows {
             stack,
             front,
-            events: FirstSeen::new(stack.layers(), EventOf {
+            events: FirstHeld::new(stack.layers(), EventOf {
                 front,
             }),
             rows: Maybe::Isnt,
@@ -198,7 +244,7 @@ impl<'a, St: Store> Walk for FrontRows<'a, '_, St> {
             {
                 return Maybe::Is(row);
             }
-            let Maybe::Is((_, _, event)) = self.events.step() else {
+            let Maybe::Is((event, ..)) = self.events.step() else {
                 return Maybe::Isnt;
             };
             self.rows = match Rows::new(self.stack, self.front, event) {
@@ -214,7 +260,7 @@ pub(crate) struct EventOf<'s> {
     front: &'s str,
 }
 
-impl<'a> Sighting<'a> for EventOf<'_> {
+impl<'a> Naming<'a> for EventOf<'_> {
     fn name(&self, key: &'a str) -> Maybe<&'a str> {
         dotted::below(key, self.front).map(|rest| dotted::split(rest).0)
     }

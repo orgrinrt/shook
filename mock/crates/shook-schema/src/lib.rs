@@ -29,7 +29,6 @@ mod name;
 mod refusal;
 mod row;
 mod rows;
-mod seen;
 mod stdin;
 mod unchecked;
 

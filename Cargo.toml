@@ -12,6 +12,6 @@ resolver = "3"
 # its store are of one type.
 [workspace.dependencies]
 notko = { version = "0.0.1", default-features = false }
-renki-config = { version = "=0.0.3-rc.1", git = "https://github.com/orgrinrt/renki", rev = "b96885b31e5173e20ec4f6a38e59cb2227fcb1c6" }
-renki-manifest = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "b96885b31e5173e20ec4f6a38e59cb2227fcb1c6" }
+renki-config = { version = "=0.0.3-rc.2", git = "https://github.com/orgrinrt/renki", rev = "c6ed5bdf0f415cb65563e54c6615839c31700911" }
+renki-manifest = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "c6ed5bdf0f415cb65563e54c6615839c31700911" }
 tomlfuse-parse = "=0.0.1-rc.1"

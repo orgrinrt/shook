@@ -32,8 +32,8 @@ pub enum BadDeclaration<'a> {
     UnknownKind(&'a str, &'a str),
     /// A `row` key that is a base key.
     Shadows(&'a str),
-    /// A front's or a door's name that is empty or holds a `.`, or a front
-    /// named `meta` or `name`.
+    /// A front's, a door's, an event's or a row key's name that is empty, a
+    /// front's or a door's that holds a `.`, or a front named `meta` or `name`.
     BadName(&'a str),
     /// A key a declaration must hold, under the table at the first, or at the
     /// top where that is empty.
@@ -354,7 +354,7 @@ fn event_key<'a, St: Store>(
 ) -> Outcome<(), BadDeclaration<'a>> {
     let (event, field) = dotted::split(rest);
     if event.is_empty() {
-        return Outcome::Err(BadDeclaration::UnknownKey(key));
+        return Outcome::Err(BadDeclaration::BadName(key));
     }
     let Maybe::Is(lit) = value else {
         return if field.is_empty() {
@@ -389,7 +389,10 @@ fn row_key<'a, St: Store>(
     value: Maybe<Literal<'a, St>>,
 ) -> Outcome<(), BadDeclaration<'a>> {
     let (own, field) = dotted::split(rest);
-    if own.is_empty() || field != "kind" {
+    if own.is_empty() {
+        return Outcome::Err(BadDeclaration::BadName(key));
+    }
+    if field != "kind" {
         return Outcome::Err(BadDeclaration::UnknownKey(key));
     }
     if base_of(own).is() {

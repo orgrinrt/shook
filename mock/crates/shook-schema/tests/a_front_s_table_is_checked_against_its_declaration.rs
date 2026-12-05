@@ -286,3 +286,41 @@ fn rows_a_replace_takes_over_are_not_counted_twice() {
         None
     );
 }
+
+#[test]
+fn a_row_of_another_front_holding_the_name_is_refused_at_the_second() {
+    // another front first: the front's own row is the second
+    let text = base(&format!(
+        "[[claude.Stop]]\nname = \"fmt\"\nrun = [\"b\"]\n{ROW}"
+    ));
+    let got = checked(&[("shook.toml", &text)]).expect("refused");
+    assert_eq!(
+        (got.1.as_str(), got.3.as_str(), got.4.as_str()),
+        ("pre-commit", "git.pre-commit.0.name", "NamedTwice(\"fmt\")")
+    );
+    // the front first: the other front's row is the second
+    let text = base(&format!(
+        "{ROW}[[claude.Stop]]\nname = \"fmt\"\nrun = [\"b\"]\n"
+    ));
+    let got = checked(&[("shook.toml", &text)]).expect("refused");
+    assert_eq!(
+        (got.1.as_str(), got.3.as_str(), got.4.as_str()),
+        ("Stop", "claude.Stop.0.name", "NamedTwice(\"fmt\")")
+    );
+}
+
+#[test]
+fn a_pair_of_one_name_in_two_other_fronts_is_theirs_to_refuse() {
+    let text = base(&format!(
+        "{ROW}[[claude.Stop]]\nname = \"x\"\nrun = [\"b\"]\n[[nut.run]]\nname = \"x\"\nrun = [\"c\"]\n"
+    ));
+    assert_eq!(checked(&[("shook.toml", &text)]), None);
+}
+
+#[test]
+fn a_row_of_another_front_whose_name_does_not_read_is_passed_over() {
+    let text = base(&format!(
+        "{ROW}[[claude.Stop]]\nname = 1\nrun = [\"b\"]\n[[claude.Stop]]\nrun = [\"c\"]\n"
+    ));
+    assert_eq!(checked(&[("shook.toml", &text)]), None);
+}

@@ -16,8 +16,8 @@ checksum = "4856ec4bc0c44e913b2f2ac9804a7ef71a56477c27d0534cab579d2fe0ae957a"
 
 [[package]]
 name = "renki-config"
-version = "0.0.3-rc.1"
-source = "git+https://github.com/orgrinrt/renki?rev=b96885b31e5173e20ec4f6a38e59cb2227fcb1c6#b96885b31e5173e20ec4f6a38e59cb2227fcb1c6"
+version = "0.0.3-rc.2"
+source = "git+https://github.com/orgrinrt/renki?rev=c6ed5bdf0f415cb65563e54c6615839c31700911#c6ed5bdf0f415cb65563e54c6615839c31700911"
 dependencies = [
  "notko",
 ]
@@ -25,7 +25,7 @@ dependencies = [
 [[package]]
 name = "renki-manifest"
 version = "0.0.1-rc.1"
-source = "git+https://github.com/orgrinrt/renki?rev=b96885b31e5173e20ec4f6a38e59cb2227fcb1c6#b96885b31e5173e20ec4f6a38e59cb2227fcb1c6"
+source = "git+https://github.com/orgrinrt/renki?rev=c6ed5bdf0f415cb65563e54c6615839c31700911#c6ed5bdf0f415cb65563e54c6615839c31700911"
 dependencies = [
  "libc",
  "notko",

@@ -219,3 +219,25 @@ fn an_event_door_may_come_before_the_front_s_doors_in_the_file() {
         events.post-commit.doors = [\"hook\"]\ndoors = [\"hook\"]\n";
     declared(text, |d| assert!(d.event("post-commit").is()));
 }
+
+#[test]
+fn an_empty_event_or_row_key_name_is_refused_as_a_name() {
+    let (key, said) = refusal(&format!(
+        "{GIT}[events.\"\"]\nblocks = true\ndoors = [\"hook\"]\n"
+    ));
+    assert_eq!(key, "events..blocks");
+    assert!(said.contains("holds no dot"), "{said}");
+    let (key, _) = refusal(&format!("{GIT}[row.\"\"]\nkind = \"text\"\n"));
+    assert_eq!(key, "row..kind");
+}
+
+#[test]
+fn a_dotted_event_or_row_key_name_is_refused_at_the_key_its_spelling_makes() {
+    let (key, said) = refusal(&format!(
+        "{GIT}[events.\"pre.rebase\"]\nblocks = true\ndoors = [\"hook\"]\n"
+    ));
+    assert_eq!(key, "events.pre.rebase.blocks");
+    assert!(said.contains("no key of a front's declaration"), "{said}");
+    let (key, _) = refusal(&format!("{GIT}[row.\"a.b\"]\nkind = \"text\"\n"));
+    assert_eq!(key, "row.a.b.kind");
+}
