@@ -204,10 +204,14 @@ impl<'a, St: Store> Declaration<'a, St> {
         ) else {
             return Maybe::Isnt;
         };
-        let paths = matches!(
-            field_of::<St>(doc, name, "paths"),
-            Maybe::Is(Literal::Bool(true))
-        );
+        let flag = |field| {
+            matches!(
+                field_of::<St>(doc, name, field),
+                Maybe::Is(Literal::Bool(true))
+            )
+        };
+        let paths = flag("paths");
+        let detach = flag("async");
         let stdin = match field_of::<St>(doc, name, "stdin") {
             Maybe::Is(lit) => {
                 match Stdin::from_literal::<St>(lit) {
@@ -217,7 +221,7 @@ impl<'a, St: Store> Declaration<'a, St> {
             },
             Maybe::Isnt => Maybe::Isnt,
         };
-        Maybe::Is(Event::new(blocks, doors, paths, stdin))
+        Maybe::Is(Event::new(blocks, doors, paths, stdin, detach))
     }
 
     /// The key `name` a row of this front may carry, as a renki-config row of
@@ -345,7 +349,7 @@ fn named<St: Store>(list: St::List<'_>, door: &str, before: Maybe<usize>) -> boo
 }
 
 /// A key under `events`: `events.<name>` or `events.<name>.<field>`, the
-/// fields `blocks`, `doors`, `paths` and `stdin`.
+/// fields `blocks`, `doors`, `paths`, `stdin` and `async`.
 fn event_key<'a, St: Store>(
     doc: &St::Document<'a>,
     key: &'a str,
@@ -364,7 +368,7 @@ fn event_key<'a, St: Store>(
         };
     };
     let read = match field {
-        "blocks" | "paths" => Bool::from_literal::<St>(lit).map(|_| ()),
+        "blocks" | "paths" | "async" => Bool::from_literal::<St>(lit).map(|_| ()),
         "stdin" => Stdin::from_literal::<St>(lit).map(|_| ()),
         "doors" => {
             let front = match St::get(doc, "doors") {

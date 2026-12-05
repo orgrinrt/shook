@@ -12,9 +12,11 @@ use crate::{BadRow, Declaration, Event, Fault, Row, Rows};
 /// event the declaration does not name or one holding no rows; a key a row
 /// holds that is neither a base key nor one the declaration names; a value of
 /// the wrong kind; `paths` on an event that touches none; `stdin` on an event
-/// the platform fixes; a row with no `name` or no `run`, a name outside its
-/// grammar, a `run` with no program. Then two rows of one name in the
-/// manifest, over the rows the merge leaves, at the second.
+/// the platform fixes; `async` on an event whose rows may not run detached;
+/// `miss` on a row that stops nothing; a `budget` that holds no time; a row
+/// with no `name` or no `run`, a name outside its grammar, a `run` with no
+/// program. Then two rows of one name in the manifest, over the rows the merge
+/// leaves, at the second.
 pub fn check<'a, St: Store>(
     declaration: &Declaration<'_, St>,
     stack: &Stack<'a, St>,
@@ -109,7 +111,10 @@ fn check_key<'a, St: Store>(
         Maybe::Is("paths") if !rule.paths() => Outcome::Err(row.refuse(key, Fault::PathsUntouched)),
         Maybe::Is("paths") => row.paths().and_then(|_| Outcome::Ok(())),
         Maybe::Is("stdin") if rule.stdin().is() => Outcome::Err(row.refuse(key, Fault::StdinFixed)),
-        Maybe::Is(_) => row.stdin().and_then(|_| Outcome::Ok(())),
+        Maybe::Is("stdin") => row.stdin().and_then(|_| Outcome::Ok(())),
+        Maybe::Is("async") => row.detached(rule).and_then(|_| Outcome::Ok(())),
+        Maybe::Is("miss") => row.miss(rule).and_then(|_| Outcome::Ok(())),
+        Maybe::Is(_) => row.budget().and_then(|_| Outcome::Ok(())),
         Maybe::Isnt => {
             let Maybe::Is(declared) = declaration.row_key(field) else {
                 return Outcome::Err(row.refuse(key, Fault::UnknownKey));
