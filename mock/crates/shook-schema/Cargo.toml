@@ -1,0 +1,20 @@
+[package]
+name = "shook-schema"
+version = "0.0.1"
+edition = "2024"
+publish = true
+description = "The shape of a shook manifest of hooks and a front's declaration, read off a checked renki stack. no_std, no alloc."
+license = "MPL-2.0"
+repository = "https://github.com/orgrinrt/shook"
+rust-version = "1.88"
+categories = ["no-std", "config"]
+keywords = ["hooks", "manifest", "schema", "no-std", "toml"]
+include = ["src/**/*.rs", "LICENSE"]
+
+[dependencies]
+notko = { workspace = true }
+renki-config = { workspace = true }
+
+[dev-dependencies]
+renki-manifest = { workspace = true }
+tomlfuse-parse.workspace = true

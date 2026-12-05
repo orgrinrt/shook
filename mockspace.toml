@@ -1,0 +1,72 @@
+# shook. The mockspace config.
+#
+# At the repo root, since a repo has exactly one of these. `mock_dir` names the
+# directory the design rounds, the lints and the document templates live in.
+
+# The engine pin. mockspace has cut no release yet, so this tracks the working
+# trunk. The launcher re-resolves the branch head periodically.
+mockspace_branch = "dev"
+
+project_name = "shook"
+crate_prefix = "shook"
+abi_version = 1
+mock_dir = "mock"
+
+proc_macro_crates = []
+module_crates = []
+
+# Layer labels by depth index. The crates and their layers come with the first
+# design round.
+layers = []
+
+[domain_kinds]
+
+[known_macros]
+
+[crate_colors]
+
+# ---------------------------------------------------------------------------
+# Lints. Every severity here is a decision; none is lowered to get a commit
+# through. Fix the code or advance the phase.
+# ---------------------------------------------------------------------------
+
+[lint-crates]
+mockspace-extra-lints = { git = "ssh://git@github.com/orgrinrt/mockspace-extra-lints.git", branch = "dev" }
+# `mock search`: the one search over this repository, answered from its own index and never building
+# it. It comes in alone from the lint pack's repository, without the pack's workflow tools.
+mockspace-extra-search = { git = "ssh://git@github.com/orgrinrt/mockspace-extra-lints.git", branch = "dev" }
+
+# --- Universal quality lints (mockspace built-ins) -------------------------
+
+[lints.no-empty-crate]
+commit = "error"
+build = "error"
+push = "error"
+
+[lints.no-todo]
+commit = "error"
+build = "error"
+push = "error"
+
+[lints.file-size]
+commit = "error"
+build = "error"
+push = "error"
+max_lines = "500"
+
+# --- Every crate: contracts before concrete types, no vtables --------------
+
+[lints.trait-first-signatures]
+commit = "error"
+build = "error"
+push = "error"
+
+[lints.no-dyn-dispatch]
+commit = "error"
+build = "error"
+push = "error"
+
+# --- Ignored tests: each names the row that tracks its gap -------------------
+
+[lints.catalogue-ignore]
+ledgers = "mock/crates/*/LEDGER.md"

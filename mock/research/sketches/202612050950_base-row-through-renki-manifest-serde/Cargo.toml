@@ -1,0 +1,24 @@
+[package]
+name = "sketch-base-row-through-renki-manifest-serde"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Its own workspace, so the repository's does not take it as a member.
+[workspace]
+
+[dependencies]
+notko = { version = "0.0.1", default-features = false }
+renki-config = { version = "=0.0.3-rc.1", git = "https://github.com/orgrinrt/renki", rev = "3be478512334e4764443a1e16d998c5f1d987c81" }
+renki-manifest = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "3be478512334e4764443a1e16d998c5f1d987c81" }
+renki-manifest-serde = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "3be478512334e4764443a1e16d998c5f1d987c81" }
+serde = { version = "1", default-features = false, features = ["derive"] }
+tomlfuse-parse = "=0.0.1-rc.1"
+
+[features]
+# Attempt 3: a row type that keeps a front's keys beside the base keys by
+# `#[serde(flatten)]`.
+flatten = []
+# Attempt 4: the read called over a stack of any store, as the schema crate
+# is written.
+generic = []
