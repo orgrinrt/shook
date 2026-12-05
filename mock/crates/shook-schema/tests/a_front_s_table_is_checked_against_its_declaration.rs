@@ -2,10 +2,15 @@
 //! first refusal, with the layer, the event, the row's place and the key.
 
 mod common;
+#[path = "common/declared.rs"]
+mod declared;
+#[path = "common/stack.rs"]
+mod stack;
 
-use common::{GIT, declared, stack};
+use declared::{GIT, declared};
 use notko::{Maybe, Outcome};
 use shook_schema::check;
+use stack::stack;
 
 /// What `check` answers for the manifest `files` against the front `GIT`
 /// declares: `None` where it passes, else the refusal's file, event, place,

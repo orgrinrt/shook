@@ -2,9 +2,14 @@
 //! with the key it stands at.
 
 mod common;
+#[path = "common/declared.rs"]
+mod declared;
+#[path = "common/refusal.rs"]
+mod refusal;
 
-use common::{GIT, declared, refusal};
+use declared::{GIT, declared};
 use notko::Maybe;
+use refusal::refusal;
 use renki_config::Walk;
 use shook_schema::{Doors, Stdin};
 

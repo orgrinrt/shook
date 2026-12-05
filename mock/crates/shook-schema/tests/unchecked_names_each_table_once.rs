@@ -2,11 +2,13 @@
 //! once, where the layers first hold it, lowest first.
 
 mod common;
+#[path = "common/stack.rs"]
+mod stack;
 
-use common::stack;
 use notko::Maybe;
 use renki_config::Walk;
 use shook_schema::Unchecked;
+use stack::stack;
 
 fn unchecked(files: &[(&str, &str)], covered: &[&str]) -> Vec<(String, String)> {
     stack(files, |s| {

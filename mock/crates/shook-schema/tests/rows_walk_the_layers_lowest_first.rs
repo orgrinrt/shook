@@ -3,11 +3,13 @@
 //! row answers its base keys.
 
 mod common;
+#[path = "common/stack.rs"]
+mod stack;
 
-use common::stack;
 use notko::{Maybe, Outcome};
 use renki_config::Walk;
 use shook_schema::{Row, Rows, Stdin};
+use stack::stack;
 
 const ROW: &str = "[[git.pre-commit]]\nname = \"{}\"\nrun = [\"true\"]\n\n";
 
