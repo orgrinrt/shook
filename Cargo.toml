@@ -5,13 +5,13 @@
 members = ["mock/crates/*"]
 resolver = "3"
 
-# renki-config's `dotted` key helpers are not on renki's trunk or the registry
-# yet, so renki comes by git at one pinned revision, with the version that
-# revision carries, exact while it is a release candidate. `tomlfuse-parse` is
+# renki-config's `dotted` key helpers and `FirstHeld` walk are not on renki's
+# trunk or the registry yet, so renki comes by git at one pinned revision, with
+# the version that revision carries, exact. `tomlfuse-parse` is
 # the registry release renki-manifest itself takes, so the shelves a test hands
 # its store are of one type.
 [workspace.dependencies]
 notko = { version = "0.0.1", default-features = false }
-renki-config = { version = "=0.0.3-rc.2", git = "https://github.com/orgrinrt/renki", rev = "c6ed5bdf0f415cb65563e54c6615839c31700911" }
-renki-manifest = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "c6ed5bdf0f415cb65563e54c6615839c31700911" }
+renki-config = { version = "=0.0.3-rc.1", git = "https://github.com/orgrinrt/renki", rev = "3be478512334e4764443a1e16d998c5f1d987c81" }
+renki-manifest = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "3be478512334e4764443a1e16d998c5f1d987c81" }
 tomlfuse-parse = "=0.0.1-rc.1"

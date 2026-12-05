@@ -9,9 +9,9 @@ publish = false
 
 [dependencies]
 notko = { version = "0.0.1", default-features = false }
-renki-config = { version = "=0.0.3-rc.2", git = "https://github.com/orgrinrt/renki", rev = "c6ed5bdf0f415cb65563e54c6615839c31700911" }
-renki-manifest = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "c6ed5bdf0f415cb65563e54c6615839c31700911" }
-renki-manifest-serde = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "c6ed5bdf0f415cb65563e54c6615839c31700911" }
+renki-config = { version = "=0.0.3-rc.1", git = "https://github.com/orgrinrt/renki", rev = "3be478512334e4764443a1e16d998c5f1d987c81" }
+renki-manifest = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "3be478512334e4764443a1e16d998c5f1d987c81" }
+renki-manifest-serde = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "3be478512334e4764443a1e16d998c5f1d987c81" }
 serde = { version = "1", default-features = false, features = ["derive"] }
 tomlfuse-parse = "=0.0.1-rc.1"
 

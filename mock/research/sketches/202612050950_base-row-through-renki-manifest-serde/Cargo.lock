@@ -34,8 +34,8 @@ dependencies = [
 
 [[package]]
 name = "renki-config"
-version = "0.0.3-rc.2"
-source = "git+https://github.com/orgrinrt/renki?rev=c6ed5bdf0f415cb65563e54c6615839c31700911#c6ed5bdf0f415cb65563e54c6615839c31700911"
+version = "0.0.3-rc.1"
+source = "git+https://github.com/orgrinrt/renki?rev=3be478512334e4764443a1e16d998c5f1d987c81#3be478512334e4764443a1e16d998c5f1d987c81"
 dependencies = [
  "notko",
 ]
@@ -43,7 +43,7 @@ dependencies = [
 [[package]]
 name = "renki-manifest"
 version = "0.0.1-rc.1"
-source = "git+https://github.com/orgrinrt/renki?rev=c6ed5bdf0f415cb65563e54c6615839c31700911#c6ed5bdf0f415cb65563e54c6615839c31700911"
+source = "git+https://github.com/orgrinrt/renki?rev=3be478512334e4764443a1e16d998c5f1d987c81#3be478512334e4764443a1e16d998c5f1d987c81"
 dependencies = [
  "libc",
  "notko",
@@ -54,7 +54,7 @@ dependencies = [
 [[package]]
 name = "renki-manifest-serde"
 version = "0.0.1-rc.1"
-source = "git+https://github.com/orgrinrt/renki?rev=c6ed5bdf0f415cb65563e54c6615839c31700911#c6ed5bdf0f415cb65563e54c6615839c31700911"
+source = "git+https://github.com/orgrinrt/renki?rev=3be478512334e4764443a1e16d998c5f1d987c81#3be478512334e4764443a1e16d998c5f1d987c81"
 dependencies = [
  "renki-config",
  "renki-manifest",
