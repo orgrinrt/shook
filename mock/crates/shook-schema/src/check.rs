@@ -1,20 +1,20 @@
 //! A front's table checked against the front's declaration.
 
 use notko::{Maybe, Outcome};
-use renki_config::{Layer, Shape, Stack, Store, Walk};
+use renki_config::{Layer, Shape, Stack, Store, Walk, dotted};
 
-use crate::dotted::{first, split, under};
 use crate::row::base_of;
+use crate::seen::{FirstSeen, Sighting};
 use crate::{BadRow, Declaration, Event, Fault, Row, Rows};
 
 /// Walk the front's table of every layer of `stack` against `declaration`
 /// and answer the first refusal in the file's order, lowest layer first: an
-/// event the declaration does not name; a key a row holds that is neither a
-/// base key nor one the declaration names; a value of the wrong kind,
-/// a newline in an argument, a glob or a name among them; `paths` on an
-/// event that touches none; `stdin` on an event the platform fixes; a row
-/// with no `name` or no `run`. Then two rows of one name in the manifest,
-/// over the rows the merge leaves, at the second.
+/// event the declaration does not name or one holding no rows; a key a row
+/// holds that is neither a base key nor one the declaration names; a value of
+/// the wrong kind; `paths` on an event that touches none; `stdin` on an event
+/// the platform fixes; a row with no `name` or no `run`, a name outside its
+/// grammar, a `run` with no program. Then two rows of one name in the
+/// manifest, over the rows the merge leaves, at the second.
 pub fn check<'a, St: Store>(
     declaration: &Declaration<'_, St>,
     stack: &Stack<'a, St>,
@@ -35,17 +35,16 @@ fn check_layer<'a, St: Store>(
     layer: &'a Layer<'a, St>,
 ) -> Outcome<(), BadRow<'a, St>> {
     let front = declaration.front();
-    let depth = front.split('.').count();
     let mut current: Maybe<Row<'a, St>> = Maybe::Isnt;
     let mut keys = St::keys(layer.doc());
     while let Maybe::Is(key) = keys.step() {
-        let Maybe::Is(rest) = under(key, front) else {
+        let Maybe::Is(rest) = dotted::under(key, front) else {
             continue;
         };
         if rest.is_empty() {
             return Outcome::Err(BadRow::new(layer, "", Maybe::Isnt, key, Fault::NotRows));
         }
-        let (event, after) = split(rest);
+        let (event, after) = dotted::split(rest);
         let Maybe::Is(rule) = declaration.event(event) else {
             return Outcome::Err(BadRow::new(
                 layer,
@@ -55,8 +54,8 @@ fn check_layer<'a, St: Store>(
                 Fault::UnknownEvent,
             ));
         };
-        let event_key = first(key, depth + 1);
-        let (place, field) = split(after);
+        let event_key = dotted::first(key, 2);
+        let (place, field) = dotted::split(after);
         let rows = match St::shape(layer.doc(), event_key) {
             Maybe::Is(Shape::Tables) => place.parse::<usize>().ok(),
             Maybe::Is(Shape::Empty) => continue,
@@ -71,7 +70,7 @@ fn check_layer<'a, St: Store>(
                 Fault::NotRows,
             ));
         };
-        let row = Row::new(layer, event, place, first(key, depth + 2));
+        let row = Row::new(layer, event, place, dotted::first(key, 3));
         let same = matches!(current, Maybe::Is(c) if c.key() == row.key());
         if !same {
             if let Maybe::Is(done) = current
@@ -97,7 +96,7 @@ fn check_layer<'a, St: Store>(
 /// names checked by the kind it declares.
 fn check_key<'a, St: Store>(
     declaration: &Declaration<'_, St>,
-    rule: &Event,
+    rule: &Event<'_, St>,
     row: &Row<'a, St>,
     field: &'a str,
     key: &'a str,
@@ -168,54 +167,23 @@ fn duplicates<'a, St: Store>(
 /// Every row of a front's table the merge leaves: each event in the order
 /// the layers first name it, lowest first, and its rows as [`Rows`] walks
 /// them.
-struct FrontRows<'a, 's, St: Store> {
-    stack: &'s Stack<'a, St>,
-    front: &'s str,
-    layer: usize,
-    keys:  Maybe<St::Keys<'a>>,
-    seen:  usize,
-    rows:  Maybe<Rows<'a, St>>,
+pub(crate) struct FrontRows<'a, 's, St: Store> {
+    stack:  &'s Stack<'a, St>,
+    front:  &'s str,
+    events: FirstSeen<'a, St, EventOf<'s>>,
+    rows:   Maybe<Rows<'a, St>>,
 }
 
 impl<'a, 's, St: Store> FrontRows<'a, 's, St> {
-    fn new(stack: &'s Stack<'a, St>, front: &'s str) -> Self {
+    /// The rows of the front `front` over `stack`.
+    pub(crate) fn new(stack: &'s Stack<'a, St>, front: &'s str) -> Self {
         FrontRows {
             stack,
             front,
-            layer: 0,
-            keys: Maybe::Isnt,
-            seen: 0,
+            events: FirstSeen::new(stack.layers(), EventOf {
+                front,
+            }),
             rows: Maybe::Isnt,
-        }
-    }
-
-    /// The next event, in the order the layers first name it.
-    fn next_event(&mut self) -> Maybe<&'a str> {
-        let layers = self.stack.layers();
-        loop {
-            if let Maybe::Is(keys) = &mut self.keys {
-                while let Maybe::Is(key) = keys.step() {
-                    self.seen += 1;
-                    if let Maybe::Is(rest) = under(key, self.front)
-                        && !rest.is_empty()
-                    {
-                        let event = split(rest).0;
-                        if !named_before(layers, self.front, event, self.layer, self.seen - 1) {
-                            return Maybe::Is(event);
-                        }
-                    }
-                }
-                self.layer += 1;
-                self.keys = Maybe::Isnt;
-            }
-            let Some(slot) = layers.get(self.layer) else {
-                return Maybe::Isnt;
-            };
-            self.seen = 0;
-            match slot {
-                Maybe::Is(layer) => self.keys = Maybe::Is(St::keys(layer.doc())),
-                Maybe::Isnt => self.layer += 1,
-            }
         }
     }
 }
@@ -230,7 +198,7 @@ impl<'a, St: Store> Walk for FrontRows<'a, '_, St> {
             {
                 return Maybe::Is(row);
             }
-            let Maybe::Is(event) = self.next_event() else {
+            let Maybe::Is((_, _, event)) = self.events.step() else {
                 return Maybe::Isnt;
             };
             self.rows = match Rows::new(self.stack, self.front, event) {
@@ -241,30 +209,13 @@ impl<'a, St: Store> Walk for FrontRows<'a, '_, St> {
     }
 }
 
-/// Whether a key of `layers` before key `index` of layer `layer` names the
-/// event `event` of `front`.
-fn named_before<St: Store>(
-    layers: &[Maybe<Layer<'_, St>>],
-    front: &str,
-    event: &str,
-    layer: usize,
-    index: usize,
-) -> bool {
-    for (i, slot) in layers.iter().enumerate().take(layer + 1) {
-        let Maybe::Is(l) = slot else {
-            continue;
-        };
-        let mut keys = St::keys(l.doc());
-        let mut n = 0;
-        while let Maybe::Is(key) = keys.step() {
-            if i == layer && n == index {
-                break;
-            }
-            n += 1;
-            if under(key, front).is_some_and(|rest| !rest.is_empty() && split(rest).0 == event) {
-                return true;
-            }
-        }
+/// A key named by the event it sits under in the table of `front`.
+pub(crate) struct EventOf<'s> {
+    front: &'s str,
+}
+
+impl<'a> Sighting<'a> for EventOf<'_> {
+    fn name(&self, key: &'a str) -> Maybe<&'a str> {
+        dotted::below(key, self.front).map(|rest| dotted::split(rest).0)
     }
-    false
 }

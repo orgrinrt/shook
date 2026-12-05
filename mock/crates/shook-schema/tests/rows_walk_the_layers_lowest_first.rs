@@ -1,40 +1,13 @@
 //! `Rows` walks an event's rows layer by layer as the merge hands the list,
-//! lowest first, each with the layer it came from and its place there, and
-//! `check` answers the first refusal with the layer, the event, the place and
-//! the key.
+//! lowest first, each with the layer it came from and its place there, and a
+//! row answers its base keys.
 
-#[path = "common/tree.rs"]
-mod tree;
+mod common;
 
+use common::stack;
 use notko::{Maybe, Outcome};
-use renki_config::{Store, Walk};
-use renki_manifest::{Manifest, Room, Toml};
-use shook_schema::{Declaration, Fault, Rows, check};
-use tomlfuse_parse::Node;
-use tree::Tree;
-
-/// The manifest `shook.toml` of `tree` read and handed to `f`.
-fn read(tree: &Tree, f: impl FnOnce(&Manifest<'_>)) {
-    let (mut text, mut spelling, mut nodes, mut path) = (
-        vec![0u8; 1 << 16],
-        vec![0u8; 1 << 16],
-        vec![Node::EMPTY; 1 << 12],
-        vec![0u8; 1 << 14],
-    );
-    let mut layers = vec![Maybe::Isnt; 8];
-    let mut room = Room::new(
-        &mut text[..],
-        &mut spelling[..],
-        &mut nodes[..],
-        &mut path[..],
-        &mut layers[..],
-    );
-    let base = tree.dir().join("shook.toml");
-    match Manifest::find(base.to_str().expect("a path that is text"), &mut room) {
-        Outcome::Ok(m) => f(&m),
-        Outcome::Err(e) => panic!("the manifest reads: {e}"),
-    }
-}
+use renki_config::Walk;
+use shook_schema::{Row, Rows, Stdin};
 
 const ROW: &str = "[[git.pre-commit]]\nname = \"{}\"\nrun = [\"true\"]\n\n";
 
@@ -42,91 +15,142 @@ fn rows(names: &[&str]) -> String {
     names.iter().map(|n| ROW.replace("{}", n)).collect()
 }
 
-#[test]
-fn every_row_comes_with_its_layer_and_its_place_there() {
-    let tree = Tree::new();
-    tree.write(
-        "shook.toml",
-        &format!("name = \"m\"\n\n{}", rows(&["a", "b"])),
-    )
-    .write("shook.local.toml", &rows(&["c"]));
-    read(&tree, |m| {
-        let mut walk = match Rows::new(&m.view(), "git", "pre-commit") {
+fn walk(files: &[(&str, &str)], event: &str) -> Vec<(String, String, usize, String)> {
+    stack(files, |s| {
+        let mut walk = match Rows::new(s, "git", event) {
             Outcome::Ok(rows) => rows,
             Outcome::Err(e) => panic!("the rows walk: {e}"),
         };
         let mut seen = Vec::new();
         while let Maybe::Is(row) = walk.step() {
-            let file = row
-                .layer()
-                .label()
-                .rsplit('/')
-                .next()
-                .unwrap_or("")
-                .to_owned();
             let name = match row.name() {
                 Outcome::Ok(n) => n.to_owned(),
                 Outcome::Err(e) => panic!("a name: {e}"),
             };
-            seen.push((file, row.event().to_owned(), row.place(), name));
+            seen.push((
+                row.layer().label().to_owned(),
+                row.event().to_owned(),
+                row.place(),
+                name,
+            ));
         }
-        let want = [
+        seen
+    })
+}
+
+fn want(rows: &[(&str, &str, usize, &str)]) -> Vec<(String, String, usize, String)> {
+    rows.iter()
+        .map(|(f, e, p, n)| ((*f).to_owned(), (*e).to_owned(), *p, (*n).to_owned()))
+        .collect()
+}
+
+#[test]
+fn every_row_comes_with_its_layer_and_its_place_there() {
+    let base = format!("name = \"m\"\n\n{}", rows(&["a", "b"]));
+    let local = rows(&["c"]);
+    let seen = walk(
+        &[("shook.toml", &base), ("shook.local.toml", &local)],
+        "pre-commit",
+    );
+    assert_eq!(
+        seen,
+        want(&[
             ("shook.toml", "pre-commit", 0, "a"),
             ("shook.toml", "pre-commit", 1, "b"),
             ("shook.local.toml", "pre-commit", 0, "c"),
-        ]
-        .map(|(f, e, p, n)| (f.to_owned(), e.to_owned(), p, n.to_owned()));
-        assert_eq!(seen, want);
-    });
+        ])
+    );
+}
+
+#[test]
+fn a_replace_takes_the_event_s_rows_over_whole() {
+    let base = format!("name = \"m\"\n\n{}", rows(&["a", "b"]));
+    let local = format!("meta.replace = [\"git.pre-commit\"]\n\n{}", rows(&["c"]));
+    let seen = walk(
+        &[("shook.toml", &base), ("shook.local.toml", &local)],
+        "pre-commit",
+    );
+    assert_eq!(seen, want(&[("shook.local.toml", "pre-commit", 0, "c")]));
 }
 
 #[test]
 fn an_event_no_layer_holds_walks_no_row() {
-    let tree = Tree::new();
-    tree.write("shook.toml", &format!("name = \"m\"\n\n{}", rows(&["a"])));
-    read(&tree, |m| {
-        let mut walk = match Rows::new(&m.view(), "git", "pre-push") {
+    let base = format!("name = \"m\"\n\n{}", rows(&["a"]));
+    assert!(walk(&[("shook.toml", &base)], "pre-push").is_empty());
+}
+
+#[test]
+fn an_event_only_a_higher_layer_holds_walks_its_rows() {
+    let local = rows(&["c"]);
+    let seen = walk(
+        &[("shook.toml", "name = \"m\"\n"), ("shook.local.toml", &local)],
+        "pre-commit",
+    );
+    assert_eq!(seen, want(&[("shook.local.toml", "pre-commit", 0, "c")]));
+}
+
+fn first_row<R>(text: &str, f: impl FnOnce(Row<'_, renki_manifest::Toml>) -> R) -> R {
+    stack(&[("shook.toml", text)], |s| {
+        let mut walk = match Rows::new(s, "git", "pre-commit") {
             Outcome::Ok(rows) => rows,
             Outcome::Err(e) => panic!("the rows walk: {e}"),
         };
-        assert!(walk.step().isnt());
+        match walk.step() {
+            Maybe::Is(row) => f(row),
+            Maybe::Isnt => panic!("a row"),
+        }
+    })
+}
+
+#[test]
+fn a_row_answers_its_base_keys() {
+    let text = "name = \"m\"\n[[git.pre-commit]]\nname = \"fmt\"\nrun = [\"cargo\", \"fmt\"]\n\
+                when = \"ci\"\npaths = [\"*.rs\", \"*.toml\"]\nstdin = \"pass\"\n";
+    first_row(text, |row| {
+        assert_eq!(row.key(), "git.pre-commit.0");
+        assert_eq!(row.name().unwrap(), "fmt");
+        let run: Vec<&str> = match row.run() {
+            Outcome::Ok(run) => run.map(|a| a.unwrap()).collect(),
+            Outcome::Err(e) => panic!("{e}"),
+        };
+        assert_eq!(run, ["cargo", "fmt"]);
+        assert_eq!(row.when().unwrap(), Maybe::Is("ci"));
+        let paths: Vec<&str> = match row.paths() {
+            Outcome::Ok(Maybe::Is(paths)) => paths.map(|a| a.unwrap()).collect(),
+            _ => panic!("paths"),
+        };
+        assert_eq!(paths, ["*.rs", "*.toml"]);
+        assert_eq!(row.stdin().unwrap(), Maybe::Is(Stdin::Pass));
     });
 }
 
 #[test]
-fn a_refusal_names_the_layer_the_event_the_place_and_the_key() {
-    let tree = Tree::new();
-    tree.write("shook.toml", &format!("name = \"m\"\n\n{}", rows(&["a"])))
-        .write(
-            "shook.local.toml",
-            &format!("{}\ncolour = 1\n", rows(&["b"]).trim_end()),
-        );
-    let text = "front = \"git\"\n[events.pre-commit]\n";
-    let mut nodes = vec![Node::EMPTY; 64];
-    let mut spelling = vec![0u8; 256];
-    let mut shelves = (&mut nodes[..], &mut spelling[..]);
-    let doc = match Toml::parse(text, &mut shelves) {
-        Outcome::Ok(Outcome::Ok(doc)) => doc,
-        _ => panic!("the declaration parses"),
-    };
-    let declaration = match Declaration::<Toml>::read(doc) {
-        Outcome::Ok(d) => d,
-        Outcome::Err(e) => panic!("the declaration reads: {e}"),
-    };
-    read(&tree, |m| {
-        let bad = match check(&declaration, &m.view()) {
-            Outcome::Err(bad) => bad,
-            Outcome::Ok(()) => panic!("an unknown key is refused"),
-        };
-        assert!(bad.layer().label().ends_with("shook.local.toml"));
-        assert_eq!(
-            (bad.event(), bad.place(), bad.key(), bad.fault()),
+fn a_row_s_optional_keys_answer_none_where_it_has_none() {
+    let text = "name = \"m\"\n[[git.pre-commit]]\nname = \"fmt\"\nrun = [\"cargo\"]\n";
+    first_row(text, |row| {
+        assert_eq!(row.when().unwrap(), Maybe::Isnt);
+        assert!(matches!(row.paths(), Outcome::Ok(Maybe::Isnt)));
+        assert_eq!(row.stdin().unwrap(), Maybe::Isnt);
+    });
+}
+
+#[test]
+fn a_row_s_keys_are_walked_with_their_dotted_keys_and_a_table_s_with_its_name() {
+    let text = "name = \"m\"\n[[git.pre-commit]]\nname = \"fmt\"\nrun = [\"cargo\"]\n\
+                [git.pre-commit.answers]\ndeep = true\n";
+    first_row(text, |row| {
+        let mut keys = row.keys();
+        let mut seen = Vec::new();
+        while let Maybe::Is((own, key, _)) = keys.step() {
+            seen.push((own.to_owned(), key.to_owned()));
+        }
+        assert_eq!(seen, [
+            ("name".to_owned(), "git.pre-commit.0.name".to_owned()),
+            ("run".to_owned(), "git.pre-commit.0.run".to_owned()),
             (
-                "pre-commit",
-                Maybe::Is(0),
-                "git.pre-commit.0.colour",
-                Fault::UnknownKey
-            )
-        );
+                "answers.deep".to_owned(),
+                "git.pre-commit.0.answers.deep".to_owned()
+            ),
+        ]);
     });
 }

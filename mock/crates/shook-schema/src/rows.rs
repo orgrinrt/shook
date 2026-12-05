@@ -3,10 +3,9 @@
 use core::fmt;
 
 use notko::{Maybe, Outcome};
-use renki_config::{BadStack, Layer, ListRun, Literal, Stack, Store, Value, Walk, stacked};
+use renki_config::{BadStack, Layer, ListRun, Literal, Stack, Store, Value, Walk, dotted, stacked};
 
 use crate::Row;
-use crate::dotted::{first, is_event, split, under};
 
 /// The rows of one event of one front over a checked stack, layer by layer as
 /// `renki_config::stacked` hands the event's list, lowest first: a layer's
@@ -47,7 +46,7 @@ impl<'a, St: Store> Rows<'a, St> {
             return Outcome::Ok(rows);
         };
         rows.key = key;
-        rows.event = split(under(key, front).unwrap_or_else(|| key)).0;
+        rows.event = dotted::split(dotted::split(key).1).0;
         match stacked(stack, key) {
             Outcome::Ok(Maybe::Is((_, Value::Run(run)))) => rows.run = Maybe::Is(run),
             Outcome::Ok(_) => {},
@@ -79,10 +78,10 @@ impl<'a, St: Store> Walk for Rows<'a, St> {
             if let Maybe::Is((layer, keys)) = &mut self.walking {
                 let layer: &'a Layer<'a, St> = layer;
                 while let Maybe::Is(key) = keys.step() {
-                    let Maybe::Is(rest) = under(key, self.key) else {
+                    let Maybe::Is(rest) = dotted::below(key, self.key) else {
                         continue;
                     };
-                    let (seg, _) = split(rest);
+                    let (seg, _) = dotted::split(rest);
                     let Ok(place) = seg.parse::<usize>() else {
                         continue;
                     };
@@ -90,8 +89,7 @@ impl<'a, St: Store> Walk for Rows<'a, St> {
                         continue;
                     }
                     self.last = Maybe::Is(place);
-                    let depth = self.key.split('.').count() + 1;
-                    let prefix = first(key, depth);
+                    let prefix = dotted::first(key, 3);
                     return Maybe::Is(Row::new(layer, self.event, place, prefix));
                 }
             }
@@ -123,9 +121,8 @@ pub(crate) fn event_key<'a, St: Store>(
         };
         let mut keys = St::keys(layer.doc());
         while let Maybe::Is(key) = keys.step() {
-            if is_event(key, front, event) {
-                let depth = front.split('.').count() + 1;
-                return Maybe::Is(first(key, depth));
+            if dotted::below(key, front).is_some_and(|rest| dotted::split(rest).0 == event) {
+                return Maybe::Is(dotted::first(key, 2));
             }
         }
     }

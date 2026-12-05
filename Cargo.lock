@@ -16,31 +16,20 @@ checksum = "4856ec4bc0c44e913b2f2ac9804a7ef71a56477c27d0534cab579d2fe0ae957a"
 
 [[package]]
 name = "renki-config"
-version = "0.0.2"
-source = "git+https://github.com/orgrinrt/renki?rev=8a018b67718444b5aae3b3c05642160f5933e5fe#8a018b67718444b5aae3b3c05642160f5933e5fe"
+version = "0.0.3-rc.1"
+source = "git+https://github.com/orgrinrt/renki?rev=b96885b31e5173e20ec4f6a38e59cb2227fcb1c6#b96885b31e5173e20ec4f6a38e59cb2227fcb1c6"
 dependencies = [
  "notko",
 ]
 
 [[package]]
 name = "renki-manifest"
-version = "0.0.1"
-source = "git+https://github.com/orgrinrt/renki?rev=8a018b67718444b5aae3b3c05642160f5933e5fe#8a018b67718444b5aae3b3c05642160f5933e5fe"
+version = "0.0.1-rc.1"
+source = "git+https://github.com/orgrinrt/renki?rev=b96885b31e5173e20ec4f6a38e59cb2227fcb1c6#b96885b31e5173e20ec4f6a38e59cb2227fcb1c6"
 dependencies = [
  "libc",
  "notko",
  "renki-config",
- "tomlfuse-parse",
-]
-
-[[package]]
-name = "shook"
-version = "0.0.1"
-dependencies = [
- "notko",
- "renki-config",
- "renki-manifest",
- "shook-schema",
  "tomlfuse-parse",
 ]
 
@@ -57,7 +46,8 @@ dependencies = [
 [[package]]
 name = "tomlfuse-parse"
 version = "0.0.1-rc.1"
-source = "git+https://github.com/orgrinrt/tomlfuse?rev=cefd5bddd5489c243e25bd4e89fd07a338f385dd#cefd5bddd5489c243e25bd4e89fd07a338f385dd"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7b6a7e64b21544528cf610822c2f533fd41950133cf4a9c4c598d4a601170406"
 dependencies = [
  "notko",
 ]

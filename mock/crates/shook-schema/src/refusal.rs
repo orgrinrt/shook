@@ -22,14 +22,15 @@ pub enum Fault<'a> {
     PathsUntouched,
     /// `stdin` on an event whose stdin the platform fixes.
     StdinFixed,
-    /// `run` holds no argument.
+    /// `run` holds no program, or an empty one.
     EmptyRun,
     /// A row holds no `name` or no `run`, the base key named here; the key
     /// the refusal stands at is the row itself.
     Missing(&'static str),
-    /// An argument of `run`, a glob of `paths` or the name holds a newline,
-    /// which no entry the base runs can carry.
-    NewlineIn,
+    /// A row's or the manifest's `name` is empty or holds a `/`.
+    BadName,
+    /// No layer of the manifest holds its `name`.
+    Unnamed,
     /// A second row of the name, which another row of the manifest has.
     NamedTwice(&'a str),
 }
@@ -133,9 +134,10 @@ impl<St: Store> fmt::Display for BadRow<'_, St> {
                     self.event
                 )
             },
-            Fault::EmptyRun => write!(f, "{key} is empty; a row runs a program"),
+            Fault::EmptyRun => write!(f, "{key} names no program; a row runs one"),
             Fault::Missing(base) => write!(f, "{key} has no {base}; every row has one"),
-            Fault::NewlineIn => write!(f, "{key} holds a newline, which no line can carry"),
+            Fault::BadName => write!(f, "{key} is empty or holds a /, which joins full names"),
+            Fault::Unnamed => f.write_str("the manifest has no name; every manifest has one"),
             Fault::NamedTwice(name) => {
                 write!(f, "{key}: another row of the manifest is named {name}")
             },

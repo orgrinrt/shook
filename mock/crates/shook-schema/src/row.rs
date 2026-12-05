@@ -3,9 +3,19 @@
 use core::fmt;
 
 use notko::{Maybe, Outcome};
-use renki_config::{Kind, Layer, List, ListValue, Literal, PredicateName, Store, Text, Walk};
+use renki_config::{
+    Kind,
+    Layer,
+    List,
+    ListValue,
+    Literal,
+    PredicateName,
+    Store,
+    Text,
+    Walk,
+    dotted,
+};
 
-use crate::dotted::{split, under};
 use crate::{BadRow, Fault, Stdin};
 
 /// The base keys every front's rows share.
@@ -101,38 +111,33 @@ impl<'a, St: Store> Row<'a, St> {
         BadRow::new(self.layer, self.event, Maybe::Is(self.place), key, fault)
     }
 
-    /// Its `name`, which every row has, holding no newline.
+    /// Its `name`, which every row has: not empty and holding no `/`, since
+    /// a row's full name is its manifest's name, `/`, and its own.
     pub fn name(&self) -> Outcome<&'a str, BadRow<'a, St>> {
         let Maybe::Is((key, lit)) = self.get("name") else {
             return Outcome::Err(self.refuse(self.prefix, Fault::Missing("name")));
         };
         match Text::from_literal::<St>(lit) {
-            Outcome::Ok(name) if name.contains('\n') => {
-                Outcome::Err(self.refuse(key, Fault::NewlineIn))
-            },
+            Outcome::Ok(name) if !is_name(name) => Outcome::Err(self.refuse(key, Fault::BadName)),
             Outcome::Ok(name) => Outcome::Ok(name),
             Outcome::Err(bad) => Outcome::Err(self.refuse(key, Fault::WrongKind(bad))),
         }
     }
 
     /// Its `run`, the argument list, the program first, which every row has:
-    /// not empty, every argument text holding no newline.
+    /// every argument text, and a program that is not empty.
     pub fn run(&self) -> Outcome<ListValue<'a, Text, St>, BadRow<'a, St>> {
         let Maybe::Is((key, lit)) = self.get("run") else {
             return Outcome::Err(self.refuse(self.prefix, Fault::Missing("run")));
-        };
-        let args = match self.texts(key, lit) {
-            Outcome::Ok(args) => args,
-            Outcome::Err(e) => return Outcome::Err(e),
         };
         let mut probe = match self.texts(key, lit) {
             Outcome::Ok(probe) => probe,
             Outcome::Err(e) => return Outcome::Err(e),
         };
-        if probe.next().is_none() {
-            return Outcome::Err(self.refuse(key, Fault::EmptyRun));
+        match probe.next() {
+            Some(Outcome::Ok(program)) if !program.is_empty() => self.texts(key, lit),
+            _ => Outcome::Err(self.refuse(key, Fault::EmptyRun)),
         }
-        Outcome::Ok(args)
     }
 
     /// Its `when`, a predicate name, where it has one.
@@ -146,7 +151,7 @@ impl<'a, St: Store> Row<'a, St> {
         }
     }
 
-    /// Its `paths`, a list of globs holding no newline, where it has one.
+    /// Its `paths`, a list of globs, where it has one.
     pub fn paths(&self) -> Outcome<Maybe<ListValue<'a, Text, St>>, BadRow<'a, St>> {
         let Maybe::Is((key, lit)) = self.get("paths") else {
             return Outcome::Ok(Maybe::Isnt);
@@ -168,26 +173,20 @@ impl<'a, St: Store> Row<'a, St> {
         }
     }
 
-    /// The list at `key`, checked whole as a list of text holding no newline,
-    /// and handed back to walk from its start.
+    /// The list at `key`, checked whole as a list of text, and handed back to
+    /// walk from its start.
     fn texts(
         &self,
         key: &'a str,
         lit: Literal<'a, St>,
     ) -> Outcome<ListValue<'a, Text, St>, BadRow<'a, St>> {
-        let probe = match List::<Text>::from_literal::<St>(lit) {
+        let items = match List::<Text>::from_literal::<St>(lit) {
             Outcome::Ok(items) => items,
             Outcome::Err(bad) => return Outcome::Err(self.refuse(key, Fault::WrongKind(bad))),
         };
-        for item in probe {
-            match item {
-                Outcome::Ok(text) if text.contains('\n') => {
-                    return Outcome::Err(self.refuse(key, Fault::NewlineIn));
-                },
-                Outcome::Ok(_) => {},
-                Outcome::Err(bad) => {
-                    return Outcome::Err(self.refuse(key, Fault::WrongKind(bad)));
-                },
+        for item in items {
+            if let Outcome::Err(bad) = item {
+                return Outcome::Err(self.refuse(key, Fault::WrongKind(bad)));
             }
         }
         match List::<Text>::from_literal::<St>(lit) {
@@ -219,12 +218,9 @@ impl<'a, St: Store> Walk for RowKeys<'a, St> {
 
     fn step(&mut self) -> Maybe<Self::Item> {
         while let Maybe::Is(key) = self.keys.step() {
-            let Maybe::Is(own) = under(key, self.prefix) else {
+            let Maybe::Is(own) = dotted::below(key, self.prefix) else {
                 continue;
             };
-            if own.is_empty() {
-                continue;
-            }
             if let Maybe::Is(value) = St::get(&self.doc, key) {
                 return Maybe::Is((own, key, value));
             }
@@ -236,9 +232,15 @@ impl<'a, St: Store> Walk for RowKeys<'a, St> {
 /// Whether `own`, a key within a row, is one of the base keys or sits under
 /// one, answering the base key.
 pub(crate) fn base_of(own: &str) -> Maybe<&'static str> {
-    let (top, _) = split(own);
+    let (top, _) = dotted::split(own);
     match BASE.into_iter().find(|b| *b == top) {
         Some(b) => Maybe::Is(b),
         None => Maybe::Isnt,
     }
+}
+
+/// Whether `name` may be a row's or a manifest's name: not empty, and holding
+/// no `/`, which joins a manifest's name to its rows' in their full names.
+pub(crate) fn is_name(name: &str) -> bool {
+    !name.is_empty() && !name.contains('/')
 }
