@@ -12,9 +12,18 @@ Descends from the four topics of this round, which it consumes whole: `202612050
   - the dotted keys read through `renki_config::dotted`;
   - `check`, `Rows`, `FrontRows` and `Unchecked`, the last two over one walk, `FirstSeen`;
   - `manifest_name`, the manifest's own `name` read and checked;
-  - the crate re-exports nothing of renki-config;
+  - of renki-config the crate re-exports the eight types its public signatures name, `BadStack`, `BadValue`, `Declared`, `Layer`, `ListValue`, `Literal`, `Stack` and `Text`, and none of the seven others it re-exported before (`BadLayer`, `BadMerge`, `BadTable`, `Got`, `ListRun`, `Meta`, `Part`);
+  - `Doors`, the walk of a list of doors;
   - no word of a shell reader or of the `shook` binary's backlog.
 - `mock/crates/shook-schema/README.md.tmpl`: says what the crate is without naming the binary.
+- DELETE `mock/crates/shook/DESIGN.md.tmpl`, `README.md.tmpl` and `BACKLOG.md.tmpl`, the binary's documents, here in the doc window; its sources go in the source window.
+
+## Reopened after the first source changelist
+
+The first source changelist, `202612050948-xhmp_changelist.src.deprecated.md`, met two gates of the repository at the lint run:
+
+- `re-export-foreign-names` refuses a public signature naming a foreign type the crate does not re-export. Topic `the-schema-crate-alone-on-renki` took every re-export out as one no reader needs; the lint is the repository's statement that a reader of a public signature does need it. So the re-exports stay, cut to the types the signatures name, and the topic's point holds for the seven nothing names.
+- `changelist-doc-gate` and `changelist-lock` refuse a `*.md.tmpl` changed in the source window, which deleting the binary's documents there did. They go in this window.
 - `README.md` at the root: the tagline no longer names an agent harness, and the text says what is here.
 - `docs/` regenerated from these by `cargo mock`.
 

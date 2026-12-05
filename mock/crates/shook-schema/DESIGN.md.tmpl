@@ -8,9 +8,10 @@ nothing and allocates nothing; every string it hands out borrows the documents.
 The crate holds the schema and nothing of what renki already does. A kind of
 value is renki-config's (`Kind`, `Choice`), a dotted key is read through
 `renki_config::dotted`, a front's row key is built by `Declared::named`, and an
-event's rows over the layers come from `renki_config::stacked`. It re-exports
-nothing of renki-config: its signatures name renki-config's types, which a
-reader takes from renki-config.
+event's rows over the layers come from `renki_config::stacked`. Of
+renki-config it re-exports the types its public signatures name, `BadStack`,
+`BadValue`, `Declared`, `Layer`, `ListValue`, `Literal`, `Stack` and `Text`,
+so a reader names what it is handed through this crate, and nothing else.
 
 ## The manifest
 
@@ -85,7 +86,8 @@ kind = "text"
   comes through, at least one, each one of the front's, none twice, required;
   `paths`, whether the event touches paths so a row may name `paths`, default
   false; `stdin`, the `Stdin` the platform fixes for the event, absent where a
-  row may set its own. `Declaration::event` answers an `Event<'a, St>`.
+  row may set its own. `Declaration::event` answers an `Event<'a, St>`, and
+  `Declaration::doors` and `Event::doors` walk a list of doors as `Doors`.
 - `row`, one table a key a row of this front may carry beside the base keys,
   each with its `kind`, a kind of renki-config's by its name there (`bool`,
   `int`, `text`, `path`, `list`, `predicate`), built by `Declared::named`.
