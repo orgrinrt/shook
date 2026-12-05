@@ -9,9 +9,11 @@ The crate holds the schema and nothing of what renki already does. A kind of
 value is renki-config's (`Kind`, `Choice`), a dotted key is read through
 `renki_config::dotted`, a front's row key is built by `Declared::named`, and an
 event's rows over the layers come from `renki_config::stacked`. Of
-renki-config it re-exports the types its public signatures name, `BadStack`,
-`BadValue`, `Declared`, `Layer`, `ListValue`, `Literal`, `Stack` and `Text`,
-so a reader names what it is handed through this crate, and nothing else.
+renki-config it re-exports the types its public signatures name and the types
+those name in turn, `BadLayer`, `BadMerge`, `BadStack`, `BadTable`,
+`BadValue`, `Declared`, `Got`, `Layer`, `ListRun`, `ListValue`, `Literal`,
+`Meta`, `Part`, `Stack` and `Text`, so a reader names what it is handed
+through this crate, and nothing else.
 
 ## The manifest
 
