@@ -2,7 +2,8 @@
 
 The shape of a `shook.toml`, as contracts. A manifest holds a table per front and
 in it a list of rows per event; a row has the base keys every front shares and
-the keys its front declares; a front's declaration is a TOML file of its own.
-This crate reads rows and declarations out of a checked renki stack and checks
-one against the other, and reads no file, runs nothing and allocates nothing:
-the `shook` binary does that. `#![no_std]`, no alloc, on `renki-config`.
+the keys its front declares; a front's declaration is a TOML file of its own,
+naming its events, their doors and whether each blocks. This crate reads rows
+and declarations out of a checked renki stack and checks one against the
+other, and reads no file, runs nothing and allocates nothing. `#![no_std]`, no
+alloc, on `renki-config`.

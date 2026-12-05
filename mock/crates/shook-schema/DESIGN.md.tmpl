@@ -2,44 +2,53 @@
 
 What a manifest of hooks holds and how a front's part of it is checked, read off
 a stack `renki-config` has already checked, over any `Store`. A reader of the
-manifest, the `shook` binary or a front written in Rust, takes this crate; a
-reader written in shell reads what `shook show` prints instead.
+manifest, the base or a front, takes this crate. It reads no file, runs
+nothing and allocates nothing; every string it hands out borrows the documents.
+
+The crate holds the schema and nothing of what renki already does. A kind of
+value is renki-config's (`Kind`, `Choice`), a dotted key is read through
+`renki_config::dotted`, a front's row key is built by `Declared::named`, and an
+event's rows over the layers come from `renki_config::stacked`. It re-exports
+nothing of renki-config: its signatures name renki-config's types, which a
+reader takes from renki-config.
 
 ## The manifest
 
 A manifest is a base `shook.toml` and its layers, read and merged by renki's
-rules. Apart from `meta`, which is renki's, it holds:
+rules. Apart from `meta`, which is renki's, its top level holds:
 
-- `name`, a string, the manifest's own name; it prefixes its rows' names.
-- `[shook]`, the base's own settings, read by renki-config's resolution.
+- `name`, the manifest's own name, which prefixes its rows' full names; it is
+  not empty and holds no `/`. `manifest_name(stack)` reads and checks it.
 - one table per front, named by the front, and in it one array of tables per
   event of that front: `[[git.pre-commit]]`, `[[claude.PreToolUse]]`.
 
-A key at the top that is none of these and names no front is left for the
-reader that knows the fronts to name (`Unchecked`), since a front table is only
-known to be one when its declaration is handed in.
+A key at the top that is neither and names no front handed in is walked by
+`Unchecked`, which answers each such table once where the layers first hold
+it, a misspelt front among them: a front table is only known to be one when
+its declaration is handed in, so the reader that holds every declaration
+decides what to do with them.
 
 ## A row
 
 `Row<'a, St>` is one table of an event's array, as the stack answers it, with
 the layer it came from. Its base keys, which every front shares:
 
-- `name`, a string, unique within its manifest; a row's full name is the
-  manifest's name, `/`, and its own, and rows run in byte order of their full
-  names.
-- `run`, a list of strings, the argument list, the program first, never a
-  command line. Empty is refused.
+- `name`, text, not empty and holding no `/`, unique within its manifest; a
+  row's full name is the manifest's name, `/`, and its own.
+- `run`, a list of text, the argument list, the program first, never a command
+  line. A list with no program, or an empty one, is refused.
 - `when`, a predicate name (`renki_config::PredicateName`), held or not by
   `renki_config::holds`.
-- `paths`, a list of globs, where the event touches paths.
-- `stdin`, `none`, `replay` or `pass` (`Stdin`), where the front lets a row set
-  it.
+- `paths`, a list of globs, where the event touches paths. It is read as a
+  list of text here and matched by the glob crate the stack shares, by the
+  reader that selects rows.
+- `stdin`, where the front lets a row set it: `Stdin`, `none` (the row reads
+  nothing), `replay` (its own copy of the event's input, read once) or `pass`
+  (the event's input as it is). Its words are declared with renki-config's
+  `choices!` as `StdinWords` and read through `Choice`; the crate keeps only
+  the map from a word to its variant.
 
-An argument of `run`, a glob of `paths`, the name and the value of a declared
-key holding a newline are refused when read, naming the row and the key
-(`NewlineIn`): what the base runs and shows holds one value a line, and no
-encoding carries one. A row holds the keys its front's declaration names and
-nothing else.
+A row holds the keys its front's declaration names and nothing else.
 
 `Rows<'a, St>` walks an event's rows over the stack, layer by layer as
 `renki_config::stacked` hands the list, lowest first, so a layer's rows come
@@ -51,44 +60,74 @@ The order the rows run in is the reader's to sort, by full name.
 `Declaration<'a, St>` is a front's own TOML file, read through the same store:
 
 ```toml
-front = "git"
+front = "claude"
+doors = ["settings", "mod"]
 
-[events.pre-commit]
-paths  = true       # the event touches paths
-stdin  = "none"     # fixed by the platform: a row may not set it
-blocks = true       # the event can stop what it runs for
-absent = "refuse"   # what the event does where the front cannot run
+[events.PreToolUse]
+blocks = true                   # the event can stop what it runs for
+doors  = ["settings", "mod"]    # the doors it comes through
+stdin  = "replay"               # fixed by the platform: a row may not set it
 
-[row.answers]
-kind = "bool"
+[events.Stop]
+blocks = false
+doors  = ["mod"]
+
+[row.matcher]
+kind = "text"
 ```
 
-- `front`, the front's name, the table of the manifest it owns.
-- `events`, one table an event: `paths` (whether the event touches paths,
-  default false), `stdin` (fixed by the platform, or absent where a row may set
-  it), `blocks` (whether the event can stop what it runs for, default false),
-  `absent` (`Absent`, `pass` or `refuse`; the default is `refuse` where `blocks`
-  is true and `pass` where it is false).
+- `front`, the front's name, the table of a manifest it owns. It is not empty,
+  holds no `.`, and is not `meta` or `name`.
+- `doors`, the ways the front's platform delivers an event to it, each a name
+  that is not empty and holds no `.`, at least one, none twice.
+- `events`, one table an event, its name the key: `blocks`, whether the event
+  can stop what it runs for, required; `doors`, the front's doors the event
+  comes through, at least one, each one of the front's, none twice, required;
+  `paths`, whether the event touches paths so a row may name `paths`, default
+  false; `stdin`, the `Stdin` the platform fixes for the event, absent where a
+  row may set its own. `Declaration::event` answers an `Event<'a, St>`.
 - `row`, one table a key a row of this front may carry beside the base keys,
-  each with its `kind`, a kind of renki-config's by its name there (`text`,
-  `bool`, an integer kind, a list of text, `predicate`).
+  each with its `kind`, a kind of renki-config's by its name there (`bool`,
+  `int`, `text`, `path`, `list`, `predicate`), built by `Declared::named`.
 
-A declaration is checked whole when read: an unknown key, an event or a row key
-named twice, a `kind` renki-config has not, a `row` key shadowing a base key.
+A declaration is checked whole when read, and the first refusal in the
+document's order is a `BadDeclaration`: an unknown key, a value of the wrong
+kind, a `kind` renki-config has not, a `row` key shadowing a base key, a name
+outside its grammar, a door named twice or none, an event's door the front
+does not declare, and a missing `front`, `doors`, or event's `blocks` or
+`doors`.
+
+What the base does with an event's answer is not the declaration's: rows run
+and their output and exits pass through, and a front's own runner reads them
+the way its platform wants. A key a front needs on every row of its own, such
+as a matcher, is a row key it declares.
 
 ## Checking a front's table
 
 `check(declaration, stack)` walks the front's table against its declaration and
-answers the first refusal in the file's order, as a `BadRow` naming the layer,
-the event and the row's place, and the key:
+answers the first refusal in the file's order, lowest layer first, as a
+`BadRow` naming the layer, the event, the row's place and the key, with its
+`Fault`:
 
-- an event the declaration does not name;
+- an event the declaration does not name, or one holding no array of tables;
 - a key a row holds that is neither a base key nor one the declaration names;
-- a value of the wrong kind;
+- a value of the wrong kind, a declared key's by the kind it declares;
 - `paths` on an event that touches none; `stdin` on an event the platform
   fixes;
-- two rows of one name in the manifest.
+- a row with no `name` or no `run`, a `name` outside its grammar, a `run`
+  with no program;
+- two rows of one name among the rows the merge leaves, at the second.
 
-A row's `paths` is checked as a list of strings here and matched by the glob
-crate the stack's glob users share, which is the reader's to call (the
-`shook` crate's backlog).
+The rows the merge leaves are walked by `FrontRows`: each event of the front
+in the order the layers first name it, lowest first, and its rows as `Rows`
+walks them.
+
+## One walk of first sightings
+
+`FrontRows` and `Unchecked` both want each of some names once, where the
+layers first hold it, with no allocator to remember what was seen. Both are
+`FirstSeen`, one walk of a stack's keys, layer by layer, that takes a key's
+name by a `Sighting` and answers it only where no key before it in the walk
+has the same name. `Unchecked` names a key by its top segment, leaving out
+`meta`, `name` and the fronts covered; `FrontRows` by the event under its
+front.
