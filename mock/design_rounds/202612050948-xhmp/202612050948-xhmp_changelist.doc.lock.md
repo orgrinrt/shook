@@ -17,7 +17,7 @@ Descends from the four topics of this round, which it consumes whole: `202612050
   - no word of a shell reader or of the `shook` binary's backlog.
 - `mock/crates/shook-schema/README.md.tmpl`: says what the crate is without naming the binary.
 - DELETE `mock/crates/shook/DESIGN.md.tmpl`, `README.md.tmpl` and `BACKLOG.md.tmpl`, the binary's documents, in this window; its sources go in the source window.
-- `README.md` at the root: the tagline no longer names an agent harness, and the text says what is here.
+- `README.md` at the root: the tagline names git and anything else that fires events, and the text says what is here.
 - `docs/` regenerated from these by `cargo mock`.
 
 ## Reopened twice after a source changelist
@@ -32,7 +32,7 @@ The second, drafted and not committed, re-exported only the eight types the crat
 ## Claims the source changelist will carry
 
 - DELETE `mock/crates/shook/`'s sources, tests, `Cargo.toml` and `LICENSE`.
-- CHANGE `Cargo.toml`: `renki-config` at a pinned revision of renki, `=0.0.3-rc.1`; `renki-manifest` at the same revision, `=0.0.1-rc.1`, with no `processes`; `tomlfuse-parse` from the registry, `=0.0.1-rc.1`; the comment says why.
+- CHANGE `Cargo.toml`: `renki-config` at a pinned revision of renki that holds `dotted`, `=0.0.3-rc.1`; `renki-manifest` at the same revision, `=0.0.1-rc.1`, with no `processes`; `tomlfuse-parse` from the registry, `=0.0.1-rc.1`; the comment says why.
 - CHANGE `Cargo.lock`: as `cargo` resolves the above.
 - DELETE `mock/crates/shook-schema/src/dotted.rs`; every reader of a dotted key takes `renki_config::dotted`.
 - CHANGE `mock/crates/shook-schema/src/stdin.rs`: `Stdin` read through `Choice<StdinWords>`, `StdinWords` declared by `choices!`, keeping the map from a word to its variant; `Absent` and `word_of` gone.

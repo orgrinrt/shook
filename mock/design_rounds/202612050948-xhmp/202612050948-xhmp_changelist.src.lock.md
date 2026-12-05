@@ -5,7 +5,7 @@ Descends from `202612050948-xhmp_changelist.doc.lock.md`, which descends from th
 ## What lands
 
 - DELETE `mock/crates/shook/`'s sources, tests, `Cargo.toml` and `LICENSE`; its documents went in the doc window.
-- CHANGE `Cargo.toml`: `renki-config` at a pinned revision of renki, `=0.0.3-rc.1`; `renki-manifest` at the same revision, `=0.0.1-rc.1`, with no `processes`; `tomlfuse-parse` from the registry, `=0.0.1-rc.1`, the version renki-manifest takes; the comment says why.
+- CHANGE `Cargo.toml`: `renki-config` at a pinned revision of renki that holds `dotted`, `=0.0.3-rc.1`; `renki-manifest` at the same revision, `=0.0.1-rc.1`, with no `processes`; `tomlfuse-parse` from the registry, `=0.0.1-rc.1`, the version renki-manifest takes; the comment says why.
 - CHANGE `Cargo.lock`: as `cargo` resolves the above.
 - DELETE `mock/crates/shook-schema/src/dotted.rs`; every reader of a dotted key takes `renki_config::dotted`.
 - CHANGE `mock/crates/shook-schema/src/stdin.rs`: `Stdin` read through `Choice<StdinWords>`, `StdinWords` declared by `choices!`, keeping the map from a word to its variant; `Absent` and `word_of` gone.
