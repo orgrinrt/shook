@@ -1,0 +1,50 @@
+6e8e951 docs: render the design of detached rows, a miss and a budget
+ec12626 test: match the formatted fixture in the compile-fail output
+5ef9bfe docs: lock the source changelist of the detached rows round
+f7a555c test: pin detached rows, a miss and a budget in `shook-schema`
+f742822 feat: let a row run detached and say what its miss answers
+7c3aeb7 feat: read a miss and a budget in `shook-schema`
+22a4270 docs: lock the doc changelist and open the source changelist
+d91f18d docs: claim the compile-fail test and its dev-dependency
+6f3cca3 docs: design detached rows, a miss and a budget in `shook-schema`
+284adae docs: open the round on detached rows, a miss and a budget
+4ea3b1b docs: read what `shook-schema` holds of detached rows and budgets
+5800dbc feat: declare hook rows and their fronts in `shook-schema`
+83a5707 docs: ground the test-helper round on the repository alone
+c0347f3 chore: close design round `202612051214-t31w`
+b24a7f1 chore: lock src changelist `202612051214-t31w`
+c476aa3 test: give each schema test only the helpers it uses
+31520b7 docs: name no branch in the history of `202612051208-hq42`
+8b46a5b chore: close design round `202612051208-hq42`
+3329e59 chore: lock src changelist `202612051208-hq42`
+ef249e5 chore: open src changelist `202612051208-hq42`
+517f9e0 chore: lock doc changelist `202612051208-hq42`
+f601dea docs: reword the rounds and say what the duplicate check costs
+aee9c76 chore: close design round `202612051151-uo9v`
+d6c6ac2 chore: lock src changelist `202612051151-uo9v`
+aaed68d chore: open src changelist `202612051151-uo9v`
+8a12e05 chore: lock doc changelist `202612051151-uo9v`
+7b8a5cf docs: publish `shook-schema` only on a released `renki-config`
+18314b4 chore: close design round `202612051115-xgv2`
+9fa59bb chore: lock src changelist `202612051115-xgv2`
+fd4b983 fix: check row names across fronts and walk on renki's `FirstHeld`
+a684952 chore: lock doc changelist `202612051115-xgv2`
+bcda7c2 docs: design the schema's fixes for unique names and first sightings
+88c59c8 docs: open a round on the schema's found defects and finish the sketch
+cc18443 chore: close design round `202612050948-xhmp`
+3a86b29 chore: lock src changelist `202612050948-xhmp`
+b998157 docs: regenerate the docs of `shook-schema`
+04d1bd2 refactor: move `Event` and `Doors` into a module of their own
+0fd54af feat: rework `shook-schema` on renki and take the binary off
+0c74637 chore: lock doc changelist `202612050948-xhmp` a third time
+b10f2e8 docs: keep the renki-config re-exports as the lint needs them
+09c9d9a chore: lock doc changelist `202612050948-xhmp` again
+f7c0c3c docs: keep the needed re-exports and drop the binary's documents
+f679dd0 chore: lock doc changelist `202612050948-xhmp`
+ad28078 docs: design `shook-schema` alone, on renki, with no POSIX place
+3c45928 docs: open the round on `shook-schema` alone and sketch the serde read
+17d6559 docs: carry the first shook round over from an earlier branch
+5b5488c chore: close round 202611282256
+25d99dc chore: lock src changelist 202611282257
+a0160e1 feat: add `shook-schema` and the `shook` binary
+9979412 chore: lock doc changelist 202611282256
