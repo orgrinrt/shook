@@ -28,6 +28,33 @@ pub struct BaseRow<'a> {
     pub stdin: Option<&'a str>,
 }
 
+/// The control: the same base keys with no `deny_unknown_fields`, so a key
+/// the type does not name is passed over unread.
+#[derive(Debug, Deserialize)]
+pub struct UncheckedRow<'a> {
+    #[serde(borrow)]
+    pub name: &'a str,
+    #[serde(borrow)]
+    pub run:  Texts<'a>,
+}
+
+/// A manifest of one `git` row read as the control.
+#[derive(Debug, Deserialize)]
+pub struct UncheckedManifest<'a> {
+    #[serde(borrow)]
+    pub name: &'a str,
+    #[serde(borrow)]
+    pub git:  UncheckedGit<'a>,
+}
+
+/// The front `git` of the control, one row of `pre-commit` as a sequence of
+/// one.
+#[derive(Debug, Deserialize)]
+pub struct UncheckedGit<'a> {
+    #[serde(borrow, rename = "pre-commit")]
+    pub pre_commit: [UncheckedRow<'a>; 1],
+}
+
 /// A list of text with no allocator: up to eight items kept in place.
 #[derive(Debug, Default)]
 pub struct Texts<'a> {

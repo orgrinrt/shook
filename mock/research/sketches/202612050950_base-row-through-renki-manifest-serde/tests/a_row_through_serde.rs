@@ -45,3 +45,19 @@ fn a_front_the_type_does_not_name_is_refused() {
         assert!(e.contains("claude"), "{e}");
     });
 }
+
+#[test]
+fn the_control_with_no_deny_a_front_s_key_reads_unchecked() {
+    use sketch_base_row_through_renki_manifest_serde::UncheckedManifest;
+    let text = "name = \"m\"\n[[git.pre-commit]]\nname = \"fmt\"\nrun = [\"cargo\"]\nmatcher = 1\n";
+    let mut nodes = vec![Node::EMPTY; 256];
+    let mut spelling = vec![0u8; 1024];
+    let mut shelves = (&mut nodes[..], &mut spelling[..]);
+    let mut slots = [Maybe::Isnt];
+    let got =
+        read_in::<UncheckedManifest<'_>>(text, &mut shelves, &mut slots).map_err(|e| e.to_string());
+    // `matcher = 1` would be refused by a kind of text a front declared; the
+    // derive with no `deny_unknown_fields` reads past it with no word.
+    let m = got.expect("the row reads, its unknown key unread");
+    assert_eq!(m.git.pre_commit[0].name, "fmt");
+}
