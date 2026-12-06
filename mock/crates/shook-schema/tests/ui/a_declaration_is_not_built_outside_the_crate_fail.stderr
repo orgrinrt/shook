@@ -1,0 +1,11 @@
+error[E0451]: fields `doc`, `front` and `doors` of struct `Declaration` are private
+  --> tests/ui/a_declaration_is_not_built_outside_the_crate_fail.rs:13:9
+   |
+12 |     Declaration {
+   |     ----------- in this type
+13 |         doc,
+   |         ^^^ private field
+14 |         front: "git",
+   |         ^^^^^ private field
+15 |         doors,
+   |         ^^^^^ private field

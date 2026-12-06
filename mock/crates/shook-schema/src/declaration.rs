@@ -19,7 +19,7 @@ use renki_config::{
 };
 
 use crate::row::base_of;
-use crate::{Doors, Event, Stdin};
+use crate::{Doors, Event, Events, Stdin};
 
 /// Why a declaration does not read, at the dotted key it stands at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -193,6 +193,13 @@ impl<'a, St: Store> Declaration<'a, St> {
     /// The front's doors, in the declaration's order.
     pub fn doors(&self) -> Doors<'a, St> {
         Doors::of(self.doors)
+    }
+
+    /// Every event the declaration holds, each once, as its name and what the
+    /// declaration says of it, in the order the store lists the events'
+    /// `blocks` keys.
+    pub fn events(&self) -> Events<'a, St> {
+        Events::of(*self)
     }
 
     /// What the declaration says of the event `name`, where it names it.

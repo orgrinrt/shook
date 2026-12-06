@@ -38,7 +38,7 @@ mod word;
 pub use budget::Budget;
 pub use check::check;
 pub use declaration::{BadDeclaration, Declaration};
-pub use event::{Doors, Event};
+pub use event::{Doors, Event, Events};
 pub use miss::{Miss, MissWords};
 pub use name::manifest_name;
 pub use refusal::{BadRow, Fault};

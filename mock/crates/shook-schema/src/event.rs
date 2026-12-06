@@ -4,9 +4,9 @@
 use core::fmt;
 
 use notko::Maybe;
-use renki_config::{Literal, Store, Walk};
+use renki_config::{Literal, Store, Walk, dotted};
 
-use crate::Stdin;
+use crate::{Declaration, Stdin};
 
 /// What a declaration says of one event: whether it blocks, the doors it
 /// comes through, whether it touches paths, the stdin its platform fixes and
@@ -82,6 +82,52 @@ impl<'a, St: Store> Event<'a, St> {
     /// `async`.
     pub const fn may_detach(&self) -> bool {
         self.detach
+    }
+}
+
+/// Every event a declaration holds, each once, as its name and what the
+/// declaration says of it, in the order the store lists the events' `blocks`
+/// keys. A declaration is only built by reading it, which refuses an event it
+/// cannot read, so each one this walks is one [`Declaration::event`] answers.
+///
+/// An event is found at its `blocks` key, which a read declaration holds once
+/// for every event, so the walk keeps no memory of the names it met.
+pub struct Events<'a, St: Store> {
+    declaration: Declaration<'a, St>,
+    keys:        St::Keys<'a>,
+}
+
+impl<'a, St: Store> Events<'a, St> {
+    /// The events `declaration` holds.
+    pub(crate) fn of(declaration: Declaration<'a, St>) -> Self {
+        Events {
+            keys: St::keys(declaration.doc()),
+            declaration,
+        }
+    }
+}
+
+impl<St: Store> fmt::Debug for Events<'_, St> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Events")
+            .field("front", &self.declaration.front())
+            .finish_non_exhaustive()
+    }
+}
+
+impl<'a, St: Store> Walk for Events<'a, St> {
+    type Item = (&'a str, Event<'a, St>);
+
+    fn step(&mut self) -> Maybe<Self::Item> {
+        while let Maybe::Is(key) = self.keys.step() {
+            if let Maybe::Is(rest) = dotted::below(key, "events")
+                && let (name, "blocks") = dotted::split(rest)
+                && let Maybe::Is(event) = self.declaration.event(name)
+            {
+                return Maybe::Is((name, event));
+            }
+        }
+        Maybe::Isnt
     }
 }
 
