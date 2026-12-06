@@ -154,7 +154,10 @@ kind = "text"
 declaration holds, each once, as its name and the `Event` `Declaration::event`
 answers for that name. An event is found at its `blocks` key, which a read
 declaration holds once for every event, so the walk keeps no memory of the
-names it met and costs one pass of the document's keys for each step. It walks
+names it met. A step goes on through the keys from the last event it handed
+out and reads the event it finds through `Declaration::event`, which looks up
+each of the event's five fields in the document, so a walk costs about five
+passes of the document's keys for each event it hands out. It walks
 in the order the store lists those keys, which for a declaration written as
 tables is the order of its tables; an event spelled with dotted keys is walked
 once too, at the place the store lists its `blocks` key. A `Declaration` is
