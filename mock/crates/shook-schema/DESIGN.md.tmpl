@@ -73,9 +73,38 @@ the layer it came from. Its base keys, which every front shares:
   as `core::time::Duration`. A row with no `budget` has none, and the runner
   that reads the rows decides how long it waits. A budget below a second
   cannot be written: a configuration literal holds no fraction, and a kind
-  reading a duration with its unit is not one renki-config has.
+  reading a duration with its unit is not one renki-config has. A budget is
+  what a row asks of the runner that reads it, whatever the host of its front
+  does, so it is read on every row: a row that runs detached carries one, and
+  so does a row of a front whose host sets no time limit.
 
 A row holds the keys its front's declaration names and nothing else.
+
+What a reader outside the crate takes of the three keys, beside the rows'
+readers `Row::detached`, `Row::miss` and `Row::budget`, which answer the
+three keys of a row as above:
+
+- `Miss::ALL`, every `Miss` in the order `MissWords` names the words, for a
+  reader that lists them; `Miss::word`, the word a manifest spells it by, as
+  a `const` answer that needs no formatter; `Miss::from_literal`, the `Miss`
+  a store's literal holds, or the refusal naming the words, for a reader
+  whose value is not a row's key. `Stdin` has the same three, and a reader of
+  one reads the other the same way.
+- `Budget::from_literal`, the only way a `Budget` is built: the budget a
+  store's literal holds, or the refusal naming what a budget is;
+  `Budget::name`, those words, `a whole number of seconds above 0`, as a
+  refusal says them.
+- `Row::budget` answers a row's `budget`, none where it has none.
+
+A word of a choice is read as renki-config's `Choice` reads it: in the case
+it is declared in, with the spaces around it left out. `Allow` is refused and
+` allow` is read as `allow`.
+
+`Row::detached` and `Row::miss` take the event the row is on, which a row
+alone does not know: `Rows` knows an event by its name, and handing out a row
+with its declared `Event` would make `Rows::new` take the declaration. The
+event passed is the one `Declaration::event` answers for `Row::event`, and
+nothing refuses another.
 
 `Rows<'a, St>` walks an event's rows over the stack, layer by layer as
 `renki_config::stacked` hands the list, lowest first, so a layer's rows come
@@ -138,8 +167,12 @@ What the base does with an event's answer is not the declaration's: rows run
 and their output and exits pass through, and a front's own runner reads them
 the way its platform wants. So a declaration names no default for a miss: a
 row's crash or time-out answers what the row's `miss` says, and refuses where
-it says nothing, under every front alike. A key a front needs on every row of its own, such
-as a matcher, is a row key it declares.
+it says nothing, under every front alike. The other way, a declaration naming
+a default miss for each blocking event, which a row without `miss` would read,
+is not taken: a default a front names lets a row answer `allow` on a miss
+without saying so itself, and the same row would fail open under one front and
+shut under another. A key a front needs on every row of its own, such as a
+matcher, is a row key it declares.
 
 ## Checking a front's table
 
@@ -152,16 +185,23 @@ answers the first refusal in the file's order, lowest layer first, as a
 - a key a row holds that is neither a base key nor one the declaration names;
 - a value of the wrong kind, a declared key's by the kind it declares;
 - `paths` on an event that touches none; `stdin` on an event the platform
-  fixes; `async` on an event whose rows may not run detached; `miss` on an
-  event that does not block, or on a row with `async = true`;
+  fixes; `async` on an event whose rows may not run detached, as
+  `Fault::RunsAttached`; `miss` on an event that does not block, as
+  `Fault::NeverBlocks`, or on a row with `async = true`, as
+  `Fault::RunsDetached`, each with its own words, the event named where both
+  hold since it holds whatever the row does;
 - a `budget` that is not a whole number above 0, or is more seconds than a
-  `Budget` holds;
+  `Budget` holds, a fraction, an exponent and a text with a unit among them;
 - a row with no `name` or no `run`, a `name` outside its grammar, a `run`
   with no program;
 - two rows of one name among the rows the merge leaves, one of them the
   front's, at the second; the other may be of any front, since `name` is a
   base key every row has, and a row of another front whose name does not
   read is that front's to refuse and is passed over.
+
+A key named twice on one row and an integer past 64 bits are not refused here:
+the TOML store `renki-manifest` reads refuses the document, with the words
+`not a document, at line` and the line, before a manifest reaches this crate.
 
 The rows the merge leaves are walked by `FrontRows`: each event of the front
 in the order the layers first name it, lowest first, and its rows as `Rows`
