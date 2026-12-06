@@ -1,10 +1,11 @@
-//! What a row reads on its stdin, the one closed word a row and a declaration
-//! read.
+//! What a row reads on its stdin, a closed word a row and a declaration read.
 
 use core::fmt;
 
 use notko::Outcome;
-use renki_config::{BadValue, Choice, Choices, Got, Kind, Literal, Store, choices};
+use renki_config::{BadValue, Literal, Store, choices};
+
+use crate::word::{Word, read};
 
 choices!(StdinWords = "none" | "replay" | "pass");
 
@@ -36,15 +37,17 @@ impl Stdin {
     /// The value a store's literal holds, read as one of `StdinWords` by
     /// renki-config's `Choice`, or the refusal naming the words.
     pub fn from_literal<'a, St: Store>(lit: Literal<'a, St>) -> Outcome<Self, BadValue<'a>> {
-        match Choice::<StdinWords>::from_literal::<St>(lit) {
-            Outcome::Ok(word) => {
-                match Stdin::ALL.into_iter().find(|s| s.word() == word) {
-                    Some(stdin) => Outcome::Ok(stdin),
-                    None => Outcome::Err(BadValue::new(StdinWords::NAME, Got::Text(word))),
-                }
-            },
-            Outcome::Err(bad) => Outcome::Err(bad),
-        }
+        read::<Stdin, St>(lit)
+    }
+}
+
+impl Word for Stdin {
+    type Words = StdinWords;
+
+    const VARIANTS: &'static [Self] = &Stdin::ALL;
+
+    fn spelt(self) -> &'static str {
+        self.word()
     }
 }
 

@@ -22,6 +22,13 @@ pub enum Fault<'a> {
     PathsUntouched,
     /// `stdin` on an event whose stdin the platform fixes.
     StdinFixed,
+    /// `async` on an event whose rows may not run detached.
+    RunsAttached,
+    /// `miss` on an event that does not block, whether or not the row runs
+    /// detached.
+    NeverBlocks,
+    /// `miss` on a row that runs detached, on an event that blocks.
+    RunsDetached,
     /// `run` holds no program, or an empty one.
     EmptyRun,
     /// A row holds no `name` or no `run`, the base key named here; the key
@@ -132,6 +139,26 @@ impl<St: Store> fmt::Display for BadRow<'_, St> {
                     f,
                     "{key}: the platform fixes the stdin of the event {}",
                     self.event
+                )
+            },
+            Fault::RunsAttached => {
+                write!(
+                    f,
+                    "{key}: the rows of the event {} may not run detached",
+                    self.event
+                )
+            },
+            Fault::NeverBlocks => {
+                write!(
+                    f,
+                    "{key}: the event {} does not block, so nothing answers a miss",
+                    self.event
+                )
+            },
+            Fault::RunsDetached => {
+                write!(
+                    f,
+                    "{key}: the row runs detached, so nothing answers its miss"
                 )
             },
             Fault::EmptyRun => write!(f, "{key} names no program; a row runs one"),

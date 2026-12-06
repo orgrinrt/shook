@@ -4,6 +4,7 @@ use core::fmt;
 
 use notko::{Maybe, Outcome};
 use renki_config::{
+    Bool,
     Kind,
     Layer,
     List,
@@ -16,10 +17,11 @@ use renki_config::{
     dotted,
 };
 
-use crate::{BadRow, Fault, Stdin};
+use crate::{BadRow, Budget, Event, Fault, Miss, Stdin};
 
 /// The base keys every front's rows share.
-pub(crate) const BASE: [&str; 5] = ["name", "run", "when", "paths", "stdin"];
+pub(crate) const BASE: [&str; 8] =
+    ["name", "run", "when", "paths", "stdin", "async", "miss", "budget"];
 
 /// One table of an event's array, as the stack answers it, with the layer it
 /// came from. Its keys are read off that layer's document by their dotted
@@ -169,6 +171,67 @@ impl<'a, St: Store> Row<'a, St> {
         };
         match Stdin::from_literal::<St>(lit) {
             Outcome::Ok(s) => Outcome::Ok(Maybe::Is(s)),
+            Outcome::Err(bad) => Outcome::Err(self.refuse(key, Fault::WrongKind(bad))),
+        }
+    }
+
+    /// Its `async`, whether it runs detached, false where it has none; on an
+    /// event whose rows may not run detached, the key is refused as
+    /// `Fault::RunsAttached`.
+    ///
+    /// `event` is the event the row is on, the one `Declaration::event`
+    /// answers for [`Row::event`]; nothing refuses another.
+    pub fn detached(&self, event: &Event<'_, St>) -> Outcome<bool, BadRow<'a, St>> {
+        let Maybe::Is((key, lit)) = self.get("async") else {
+            return Outcome::Ok(false);
+        };
+        if !event.may_detach() {
+            return Outcome::Err(self.refuse(key, Fault::RunsAttached));
+        }
+        match Bool::from_literal::<St>(lit) {
+            Outcome::Ok(detached) => Outcome::Ok(detached),
+            Outcome::Err(bad) => Outcome::Err(self.refuse(key, Fault::WrongKind(bad))),
+        }
+    }
+
+    /// What a miss of it answers on `event`: its own `miss`, or `refuse`
+    /// where it has none. A row that stops nothing, on an event that does not
+    /// block or running detached, answers none, and a `miss` on it is refused,
+    /// as `Fault::NeverBlocks` where the event does not block, whether or not
+    /// the row runs detached, and as `Fault::RunsDetached` where the event
+    /// blocks and the row runs detached.
+    ///
+    /// `event` is the event the row is on, the one `Declaration::event`
+    /// answers for [`Row::event`]; nothing refuses another.
+    pub fn miss(&self, event: &Event<'_, St>) -> Outcome<Maybe<Miss>, BadRow<'a, St>> {
+        let detached = match self.detached(event) {
+            Outcome::Ok(detached) => detached,
+            Outcome::Err(e) => return Outcome::Err(e),
+        };
+        let stops = event.blocks() && !detached;
+        match self.get("miss") {
+            Maybe::Isnt if stops => Outcome::Ok(Maybe::Is(Miss::Refuse)),
+            Maybe::Isnt => Outcome::Ok(Maybe::Isnt),
+            Maybe::Is((key, _)) if !event.blocks() => {
+                Outcome::Err(self.refuse(key, Fault::NeverBlocks))
+            },
+            Maybe::Is((key, _)) if !stops => Outcome::Err(self.refuse(key, Fault::RunsDetached)),
+            Maybe::Is((key, lit)) => {
+                match Miss::from_literal::<St>(lit) {
+                    Outcome::Ok(miss) => Outcome::Ok(Maybe::Is(miss)),
+                    Outcome::Err(bad) => Outcome::Err(self.refuse(key, Fault::WrongKind(bad))),
+                }
+            },
+        }
+    }
+
+    /// Its `budget`, where it has one.
+    pub fn budget(&self) -> Outcome<Maybe<Budget>, BadRow<'a, St>> {
+        let Maybe::Is((key, lit)) = self.get("budget") else {
+            return Outcome::Ok(Maybe::Isnt);
+        };
+        match Budget::from_literal::<St>(lit) {
+            Outcome::Ok(budget) => Outcome::Ok(Maybe::Is(budget)),
             Outcome::Err(bad) => Outcome::Err(self.refuse(key, Fault::WrongKind(bad))),
         }
     }

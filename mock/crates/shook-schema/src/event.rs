@@ -9,12 +9,14 @@ use renki_config::{Literal, Store, Walk};
 use crate::Stdin;
 
 /// What a declaration says of one event: whether it blocks, the doors it
-/// comes through, whether it touches paths and the stdin its platform fixes.
+/// comes through, whether it touches paths, the stdin its platform fixes and
+/// whether a row on it may run detached.
 pub struct Event<'a, St: Store> {
     blocks: bool,
     doors:  St::List<'a>,
     paths:  bool,
     stdin:  Maybe<Stdin>,
+    detach: bool,
 }
 
 impl<St: Store> Clone for Event<'_, St> {
@@ -32,6 +34,7 @@ impl<St: Store> fmt::Debug for Event<'_, St> {
             .field("doors", &self.doors)
             .field("paths", &self.paths)
             .field("stdin", &self.stdin)
+            .field("detach", &self.detach)
             .finish()
     }
 }
@@ -43,12 +46,14 @@ impl<'a, St: Store> Event<'a, St> {
         doors: St::List<'a>,
         paths: bool,
         stdin: Maybe<Stdin>,
+        detach: bool,
     ) -> Self {
         Event {
             blocks,
             doors,
             paths,
             stdin,
+            detach,
         }
     }
 
@@ -71,6 +76,12 @@ impl<'a, St: Store> Event<'a, St> {
     /// may set its own only where it does not.
     pub const fn stdin(&self) -> Maybe<Stdin> {
         self.stdin
+    }
+
+    /// Whether a row on the event may run detached, so a row may name
+    /// `async`.
+    pub const fn may_detach(&self) -> bool {
+        self.detach
     }
 }
 

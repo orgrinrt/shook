@@ -18,3 +18,4 @@ renki-config = { workspace = true }
 [dev-dependencies]
 renki-manifest = { workspace = true }
 tomlfuse-parse.workspace = true
+trybuild.workspace = true

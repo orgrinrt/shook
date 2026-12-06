@@ -3,8 +3,8 @@
 //! A manifest is a base `shook.toml` and its layers. Beside `meta`, it holds
 //! its own `name` and one table per front, in which every event of that front
 //! is an array of tables, one table a row. A row has the base keys every
-//! front shares, `name`, `run`, `when`, `paths` and `stdin`, and the keys its
-//! front declares, and nothing else.
+//! front shares, `name`, `run`, `when`, `paths`, `stdin`, `async`, `miss` and
+//! `budget`, and the keys its front declares, and nothing else.
 //!
 //! A front declares its doors, its events and its row keys in a TOML file of
 //! its own, read here as a [`Declaration`], and [`check`] walks the front's
@@ -22,19 +22,24 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+mod budget;
 mod check;
 mod declaration;
 mod event;
+mod miss;
 mod name;
 mod refusal;
 mod row;
 mod rows;
 mod stdin;
 mod unchecked;
+mod word;
 
+pub use budget::Budget;
 pub use check::check;
 pub use declaration::{BadDeclaration, Declaration};
 pub use event::{Doors, Event};
+pub use miss::{Miss, MissWords};
 pub use name::manifest_name;
 pub use refusal::{BadRow, Fault};
 // The types of renki-config the signatures above name, and those these name in
