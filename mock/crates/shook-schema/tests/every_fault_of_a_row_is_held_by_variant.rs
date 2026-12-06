@@ -15,7 +15,7 @@ use claude::CLAUDE;
 use git::GIT;
 use notko::Outcome;
 use shook_schema::{Fault, check, manifest_name};
-use shook_schema_testing::{checked, declared, manifest, row, stack};
+use shook_schema_testing::{checked, declared, manifest, manifest_of, row, stack};
 
 /// What a fixture is refused by: `check` against a declaration, or the
 /// manifest's own name.
@@ -54,11 +54,6 @@ fn refused(by: &By, text: &str) -> Option<(&'static str, String, String)> {
     })
 }
 
-/// A manifest named `m` holding `rows`.
-fn rows(rows: &str) -> String {
-    format!("name = \"m\"\n\n{rows}")
-}
-
 const ROW: &str = "[[git.pre-commit]]\nname = \"fmt\"\nrun = [\"cargo\", \"fmt\"]\n";
 
 held! {
@@ -74,7 +69,7 @@ held! {
     Fault::UnknownKey => [
         (
             By::Check(GIT),
-            rows(&format!("{ROW}matcher = \"x\"\n")),
+            manifest_of(&format!("{ROW}matcher = \"x\"\n")),
             "git.pre-commit.0.matcher",
             "git.pre-commit.0.matcher is neither a base key nor a key the front declares",
         ),
@@ -90,7 +85,7 @@ held! {
     Fault::WrongKind(_) => [
         (
             By::Check(GIT),
-            rows(&format!("{ROW}answers = \"yes\"\n")),
+            manifest_of(&format!("{ROW}answers = \"yes\"\n")),
             "git.pre-commit.0.answers",
             "git.pre-commit.0.answers: \"yes\" is not bool",
         ),
@@ -140,7 +135,7 @@ held! {
     Fault::EmptyRun => [
         (
             By::Check(GIT),
-            rows("[[git.pre-commit]]\nname = \"a\"\nrun = []\n"),
+            manifest_of("[[git.pre-commit]]\nname = \"a\"\nrun = []\n"),
             "git.pre-commit.0.run",
             "git.pre-commit.0.run names no program; a row runs one",
         ),
@@ -148,19 +143,19 @@ held! {
     Fault::Missing(_) => [
         (
             By::Check(GIT),
-            rows("[[git.pre-commit]]\nrun = [\"a\"]\n"),
+            manifest_of("[[git.pre-commit]]\nrun = [\"a\"]\n"),
             "git.pre-commit.0",
             "git.pre-commit.0 has no name; every row has one",
         ),
         (
             By::Check(GIT),
-            rows("[[git.pre-commit]]\nname = \"a\"\n"),
+            manifest_of("[[git.pre-commit]]\nname = \"a\"\n"),
             "git.pre-commit.0",
             "git.pre-commit.0 has no run; every row has one",
         ),
         (
             By::Check(GIT),
-            rows(&format!("{ROW}[[git.pre-commit]]\nname = \"b\"\n")),
+            manifest_of(&format!("{ROW}[[git.pre-commit]]\nname = \"b\"\n")),
             "git.pre-commit.1",
             "git.pre-commit.1 has no run; every row has one",
         ),
@@ -168,7 +163,7 @@ held! {
     Fault::BadName => [
         (
             By::Check(GIT),
-            rows("[[git.pre-commit]]\nname = \"a/b\"\nrun = [\"a\"]\n"),
+            manifest_of("[[git.pre-commit]]\nname = \"a/b\"\nrun = [\"a\"]\n"),
             "git.pre-commit.0.name",
             "git.pre-commit.0.name is empty or holds a /, which joins full names",
         ),
@@ -196,7 +191,7 @@ held! {
     Fault::NamedTwice(_) => [
         (
             By::Check(GIT),
-            rows(&format!("{ROW}[[git.post-commit]]\nname = \"fmt\"\nrun = [\"b\"]\n")),
+            manifest_of(&format!("{ROW}[[git.post-commit]]\nname = \"fmt\"\nrun = [\"b\"]\n")),
             "git.post-commit.0.name",
             "git.post-commit.0.name: another row of the manifest is named fmt",
         ),
@@ -285,22 +280,29 @@ fn a_stdin_of_its_own_is_refused_for_each_word_and_for_none() {
 #[test]
 fn a_stdin_the_platform_does_not_fix_is_read_for_each_word() {
     for word in ["none", "replay", "pass"] {
-        let text = rows(&format!("{ROW}stdin = \"{word}\"\n"));
+        let text = manifest_of(&format!("{ROW}stdin = \"{word}\"\n"));
         assert_eq!(checked(GIT, &text), None, "{word}");
     }
-    let text = rows(&format!("{ROW}stdin = \"all\"\n"));
+    let text = manifest_of(&format!("{ROW}stdin = \"all\"\n"));
     let (key, fault) = fault(GIT, &text);
     assert_eq!(key, "git.pre-commit.0.stdin");
-    assert!(fault.starts_with("WrongKind"), "{fault}");
+    assert_eq!(
+        fault,
+        "WrongKind(BadValue { kind: \"one of none, replay, pass\", got: Text(\"all\") })"
+    );
 }
 
 #[test]
 fn a_text_key_a_front_declares_is_refused_for_a_number_a_boolean_and_a_list() {
-    for value in ["1", "true", "[\"a\"]"] {
-        let text = rows(&format!("{ROW}colour = {value}\n"));
+    for (value, got) in [("1", "Int"), ("true", "Bool"), ("[\"a\"]", "List")] {
+        let text = manifest_of(&format!("{ROW}colour = {value}\n"));
         let (key, fault) = fault(GIT, &text);
         assert_eq!(key, "git.pre-commit.0.colour", "{value}");
-        assert!(fault.starts_with("WrongKind"), "{value}: {fault}");
+        assert_eq!(
+            fault,
+            format!("WrongKind(BadValue {{ kind: \"text\", got: {got} }})"),
+            "{value}"
+        );
     }
 }
 
@@ -308,7 +310,7 @@ fn a_text_key_a_front_declares_is_refused_for_a_number_a_boolean_and_a_list() {
 fn an_event_that_is_no_array_of_tables_is_not_rows() {
     for event in ["git.pre-commit = 1\n", "[git.pre-commit]\nname = \"a\"\n"] {
         assert_eq!(
-            fault(GIT, &rows(event)),
+            fault(GIT, &manifest_of(event)),
             ("git.pre-commit".to_owned(), "NotRows".to_owned()),
             "{event}"
         );
@@ -317,7 +319,7 @@ fn an_event_that_is_no_array_of_tables_is_not_rows() {
 
 #[test]
 fn a_row_with_no_name_and_no_run_is_refused_for_its_name_first() {
-    let (key, fault) = fault(GIT, &rows("[[git.pre-commit]]\nstdin = \"none\"\n"));
+    let (key, fault) = fault(GIT, &manifest_of("[[git.pre-commit]]\nstdin = \"none\"\n"));
     assert_eq!(
         (key.as_str(), fault.as_str()),
         ("git.pre-commit.0", "Missing(\"name\")")
@@ -331,7 +333,7 @@ fn a_row_with_no_run_is_refused_on_each_event_it_stands_on() {
         (GIT, "git", "post-commit"),
         (CLAUDE, "claude", "Stop"),
     ] {
-        let text = rows(&format!("[[{front}.{event}]]\nname = \"a\"\n"));
+        let text = manifest_of(&format!("[[{front}.{event}]]\nname = \"a\"\n"));
         assert_eq!(
             fault(declaration, &text),
             (format!("{front}.{event}.0"), "Missing(\"run\")".to_owned()),
@@ -339,5 +341,5 @@ fn a_row_with_no_run_is_refused_on_each_event_it_stands_on() {
         );
     }
     let text = row("git", "pre-push", "");
-    assert_eq!(checked(GIT, &rows(&text)), None);
+    assert_eq!(checked(GIT, &manifest_of(&text)), None);
 }

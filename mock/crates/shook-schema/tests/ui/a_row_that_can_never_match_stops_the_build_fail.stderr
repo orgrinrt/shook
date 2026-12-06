@@ -1,0 +1,25 @@
+error: unreachable pattern
+  --> tests/ui/a_row_that_can_never_match_stops_the_build_fail.rs:19:5
+   |
+17 |     Refusal::Plain => ["a"],
+   |     -------------- matches all the relevant values
+18 |     Refusal::Other => ["b"],
+19 |     Refusal::Plain => ["c"],
+   |     ^^^^^^^^^^^^^^ no value can reach this
+   |
+note: the lint level is defined here
+  --> tests/ui/../common/held.rs
+   |
+   |           #[deny(unreachable_patterns)]
+   |                  ^^^^^^^^^^^^^^^^^^^^
+   |
+  ::: tests/ui/a_row_that_can_never_match_stops_the_build_fail.rs:15:1
+   |
+15 | / held! {
+16 | |     &'static str, Refusal,
+17 | |     Refusal::Plain => ["a"],
+18 | |     Refusal::Other => ["b"],
+19 | |     Refusal::Plain => ["c"],
+20 | | }
+   | |_- in this macro invocation
+   = note: this error originates in the macro `held` (in Nightly builds, run with -Z macro-backtrace for more info)
