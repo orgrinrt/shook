@@ -21,10 +21,11 @@ pub enum Miss {
 }
 
 impl Miss {
-    /// Every variant, in the order `MissWords` names their words.
+    /// Every variant, in the order `MissWords` names their words, for a reader
+    /// that lists them.
     pub const ALL: [Miss; 2] = [Miss::Refuse, Miss::Allow];
 
-    /// The word, as a manifest spells it.
+    /// The word, as a manifest spells it; it needs no formatter.
     pub const fn word(self) -> &'static str {
         match self {
             Miss::Refuse => "refuse",
@@ -33,7 +34,9 @@ impl Miss {
     }
 
     /// The value a store's literal holds, read as one of `MissWords` by
-    /// renki-config's `Choice`, or the refusal naming the words.
+    /// renki-config's `Choice`, or the refusal naming the words: for a reader
+    /// whose value is not a row's key. The case is the declared one and the
+    /// spaces around the word are left out.
     pub fn from_literal<'a, St: Store>(lit: Literal<'a, St>) -> Outcome<Self, BadValue<'a>> {
         read::<Miss, St>(lit)
     }

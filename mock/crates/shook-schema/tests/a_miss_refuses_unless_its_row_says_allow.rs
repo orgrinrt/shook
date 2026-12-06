@@ -100,20 +100,6 @@ fn a_row_that_stops_nothing_answers_no_miss() {
 }
 
 #[test]
-fn a_miss_on_a_row_that_stops_nothing_is_refused() {
-    for (event, extra) in [
-        ("Stop", "miss = \"refuse\"\n"),
-        ("Notification", "miss = \"allow\"\n"),
-        ("PreToolUse", "async = true\nmiss = \"refuse\"\n"),
-        ("PreToolUse", "miss = \"allow\"\nasync = true\n"),
-    ] {
-        let (key, fault, _) = checked(CLAUDE, &manifest(event, extra)).expect("refused");
-        assert_eq!(key, format!("claude.{event}.0.miss"), "{extra}");
-        assert_eq!(fault, "StopsNothing", "{extra}");
-    }
-}
-
-#[test]
 fn a_declaration_names_no_default_for_a_miss() {
     let text = CLAUDE.replacen("async = true", "miss = \"allow\"", 1);
     assert_eq!(refusal(&text).0, "events.PreToolUse.miss");

@@ -24,9 +24,11 @@ pub enum Fault<'a> {
     StdinFixed,
     /// `async` on an event whose rows may not run detached.
     RunsAttached,
-    /// `miss` on a row that stops nothing: its event does not block, or it
-    /// runs detached.
-    StopsNothing,
+    /// `miss` on an event that does not block, whether or not the row runs
+    /// detached.
+    NeverBlocks,
+    /// `miss` on a row that runs detached, on an event that blocks.
+    RunsDetached,
     /// `run` holds no program, or an empty one.
     EmptyRun,
     /// A row holds no `name` or no `run`, the base key named here; the key
@@ -146,10 +148,17 @@ impl<St: Store> fmt::Display for BadRow<'_, St> {
                     self.event
                 )
             },
-            Fault::StopsNothing => {
+            Fault::NeverBlocks => {
                 write!(
                     f,
-                    "{key}: the row stops nothing, so nothing answers its miss"
+                    "{key}: the event {} does not block, so nothing answers a miss",
+                    self.event
+                )
+            },
+            Fault::RunsDetached => {
+                write!(
+                    f,
+                    "{key}: the row runs detached, so nothing answers its miss"
                 )
             },
             Fault::EmptyRun => write!(f, "{key} names no program; a row runs one"),

@@ -13,7 +13,8 @@ use crate::{BadRow, Declaration, Event, Fault, Row, Rows};
 /// holds that is neither a base key nor one the declaration names; a value of
 /// the wrong kind; `paths` on an event that touches none; `stdin` on an event
 /// the platform fixes; `async` on an event whose rows may not run detached;
-/// `miss` on a row that stops nothing; a `budget` that holds no time; a row
+/// `miss` on an event that does not block, or on a row that runs detached,
+/// each as its own fault; a `budget` that holds no time; a row
 /// with no `name` or no `run`, a name outside its grammar, a `run` with no
 /// program. Then two rows of one name in the manifest, over the rows the merge
 /// leaves, at the second.

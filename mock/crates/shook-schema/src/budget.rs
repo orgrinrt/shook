@@ -16,14 +16,14 @@ pub struct Budget {
 }
 
 impl Budget {
-    /// What a budget is, as a refusal names it.
+    /// What a budget is, in the words a refusal names it with.
     pub const fn name() -> &'static str {
         "a whole number of seconds above 0"
     }
 
     /// The budget a store's literal holds, a whole number of seconds above 0
     /// that a `u32` holds, read through renki-config's `Int`, or the refusal
-    /// naming what a budget is.
+    /// naming what a budget is. It is the only way a `Budget` is built.
     pub fn from_literal<'a, St: Store>(lit: Literal<'a, St>) -> Outcome<Self, BadValue<'a>> {
         let whole = match Int::from_literal::<St>(lit) {
             Outcome::Ok(whole) => whole,
