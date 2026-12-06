@@ -2,20 +2,15 @@
 //! host of its front does: it is read on a row that runs detached and on a row
 //! of a front whose host sets no time limit.
 
-#[path = "common/checked.rs"]
-mod checked;
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/front.rs"]
-mod front;
-#[path = "common/stack.rs"]
-mod stack;
+#[path = "common/claude.rs"]
+mod claude;
+#[path = "common/git.rs"]
+mod git;
 
-use checked::checked;
-use declared::GIT;
-use front::{CLAUDE, first_row, read};
+use claude::CLAUDE;
+use git::GIT;
 use notko::{Maybe, Outcome};
+use shook_schema_testing::{checked, first_row, read};
 
 /// A row of `event` of `front` that carries `extra`, then a `budget` of 17.
 fn manifest(front: &str, event: &str, extra: &str) -> String {

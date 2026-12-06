@@ -1,22 +1,14 @@
 //! A front's declaration marks the events a row may run detached on, and a
 //! row's `async` is read only on those.
 
-#[path = "common/checked.rs"]
-mod checked;
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/front.rs"]
-mod front;
-#[path = "common/refusal.rs"]
-mod refusal;
-#[path = "common/stack.rs"]
-mod stack;
+#[path = "common/claude.rs"]
+mod claude;
+#[path = "common/git.rs"]
+mod git;
 
-use checked::checked;
-use declared::{GIT, declared};
-use front::{CLAUDE, first_row, read};
-use refusal::refusal;
+use claude::CLAUDE;
+use git::GIT;
+use shook_schema_testing::{checked, declared, first_row, read, refusal};
 
 fn manifest(rows: &str) -> String {
     format!("name = \"m\"\n\n{rows}")

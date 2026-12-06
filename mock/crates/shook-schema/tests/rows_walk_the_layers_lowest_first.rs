@@ -2,14 +2,10 @@
 //! lowest first, each with the layer it came from and its place there, and a
 //! row answers its base keys.
 
-mod common;
-#[path = "common/stack.rs"]
-mod stack;
-
 use notko::{Maybe, Outcome};
 use renki_config::Walk;
 use shook_schema::{Row, Rows, Stdin};
-use stack::stack;
+use shook_schema_testing::stack;
 
 const ROW: &str = "[[git.pre-commit]]\nname = \"{}\"\nrun = [\"true\"]\n\n";
 

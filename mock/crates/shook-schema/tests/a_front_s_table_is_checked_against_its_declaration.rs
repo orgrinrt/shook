@@ -1,16 +1,13 @@
 //! `check` walks a front's table against its declaration and answers the
 //! first refusal, with the layer, the event, the row's place and the key.
 
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/stack.rs"]
-mod stack;
+#[path = "common/git.rs"]
+mod git;
 
-use declared::{GIT, declared};
+use git::GIT;
 use notko::{Maybe, Outcome};
 use shook_schema::check;
-use stack::stack;
+use shook_schema_testing::{declared, stack};
 
 /// What `check` answers for the manifest `files` against the front `GIT`
 /// declares: `None` where it passes, else the refusal's file, event, place,

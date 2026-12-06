@@ -4,24 +4,16 @@
 //! past 64 bits, and a key named twice on a row, never reach this crate: the
 //! store's parse refuses the document.
 
-#[path = "common/checked.rs"]
-mod checked;
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/front.rs"]
-mod front;
-#[path = "common/parsed.rs"]
-mod parsed;
-#[path = "common/stack.rs"]
-mod stack;
+#[path = "common/claude.rs"]
+mod claude;
+#[path = "common/git.rs"]
+mod git;
 
-use checked::checked;
-use declared::GIT;
-use front::{CLAUDE, first_row, read};
+use claude::CLAUDE;
+use git::GIT;
 use notko::{Maybe, Outcome};
-use parsed::parse_refusal;
 use shook_schema::Budget;
+use shook_schema_testing::{checked, first_row, parse_refusal, read};
 
 fn manifest(extra: &str) -> String {
     format!("name = \"m\"\n\n[[claude.PreToolUse]]\nname = \"a\"\nrun = [\"a\"]\n{extra}")

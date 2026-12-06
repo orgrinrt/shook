@@ -6,12 +6,17 @@ use renki_config::{Layer, Stack, Store, layer_of};
 use renki_manifest::Toml;
 use tomlfuse_parse::Node;
 
-use crate::common::Shelf;
+use crate::shelf::Shelf;
 
 /// The manifest `shook` whose files, lowest first, are `files`, each a file
-/// name and its text, checked as a stack and handed to `f`.
+/// name and its text, checked as a stack and handed to `f`. The test fails
+/// where a file is no TOML document, is no layer of the manifest or the stack
+/// does not check.
 pub fn stack<R>(files: &[(&str, &str)], f: impl FnOnce(&Stack<'_, Toml>) -> R) -> R {
-    let mut shelves: Vec<Shelf> = files.iter().map(|_| Shelf::new()).collect();
+    let mut shelves: Vec<Shelf> = files
+        .iter()
+        .map(|(_, text)| Shelf::for_text(text))
+        .collect();
     let mut pairs: Vec<(&mut [Node], &mut [u8])> = shelves
         .iter_mut()
         .map(|s| (&mut s.nodes[..], &mut s.spelling[..]))

@@ -149,7 +149,7 @@ dependencies = [
  "notko",
  "renki-config",
  "renki-manifest",
- "tomlfuse-parse",
+ "shook-schema-testing",
  "trybuild",
 ]
 

@@ -1,13 +1,9 @@
 //! `manifest_name` reads the manifest's own `name` as the merge leaves it and
 //! holds it to the grammar a full name needs.
 
-mod common;
-#[path = "common/stack.rs"]
-mod stack;
-
 use notko::{Maybe, Outcome};
 use shook_schema::manifest_name;
-use stack::stack;
+use shook_schema_testing::stack;
 
 /// The name, or the refusal's file, key and fault.
 fn named(files: &[(&str, &str)]) -> Result<Maybe<String>, (String, String, String)> {
