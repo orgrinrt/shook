@@ -52,11 +52,13 @@ what they answer, and `row`, `manifest_of` and `manifest` only write text.
 - `row(front, event, extra)`: the text of one row of `event` of `front`, named
   `a` and running `a`, followed by `extra`, which is more keys of the row or
   nothing.
-- `manifest_of(rows)`: the text of a manifest named `m` holding `rows`, a text
-  of rows already built, as one `row` writes or several joined.
 - `manifest(front, event, extra)`: the text of a manifest named `m` whose one
-  row is that row, which is `manifest_of` of `row`. All three return text and
-  hand nothing to a closure.
+  row is that row. It, `row` and `manifest_of` return text and hand nothing to
+  a closure.
+
+`manifest_of(rows)` is the text of a manifest named `m` holding `rows`, a text
+of rows already built, as one `row` writes or several joined. `manifest` is
+`manifest_of` of `row`.
 
 A front binds them in a few lines: the crate as a dev-dependency, and a
 `checked` of its own over its declaration's text, fed by `manifest` for the
