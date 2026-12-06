@@ -5,15 +5,16 @@
 members = ["mock/crates/*"]
 resolver = "3"
 
-# renki-config's `dotted` key helpers and `FirstHeld` walk are on renki's trunk
-# and in no release yet, so renki comes by git at a pinned revision of its trunk,
-# with the version that revision carries, exact. `tomlfuse-parse` is
+# renki-config's `dotted` key helpers, `FirstHeld` walk and `Literal::got`, and
+# renki-manifest's `Toml::nodes_for` and `Toml::spelling_for`, are on renki's
+# trunk and in no release yet, so renki comes by git at a pinned revision of its
+# trunk, with the version that revision carries, exact. `tomlfuse-parse` is
 # the registry release renki-manifest itself takes, so the shelves a test hands
 # its store are of one type.
 [workspace.dependencies]
 notko = { version = "0.0.1", default-features = false }
-renki-config = { version = "=0.0.3-rc.1", git = "https://github.com/orgrinrt/renki", rev = "3be478512334e4764443a1e16d998c5f1d987c81" }
-renki-manifest = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "3be478512334e4764443a1e16d998c5f1d987c81" }
+renki-config = { version = "=0.0.3-rc.1", git = "https://github.com/orgrinrt/renki", rev = "e24a63ed141cefd44cb06d9581d8a4c3a41b0ce4" }
+renki-manifest = { version = "=0.0.1-rc.1", git = "https://github.com/orgrinrt/renki", rev = "e24a63ed141cefd44cb06d9581d8a4c3a41b0ce4" }
 tomlfuse-parse = "=0.0.1-rc.1"
 # The compile-fail tests of what a type refuses.
 trybuild = "1"
