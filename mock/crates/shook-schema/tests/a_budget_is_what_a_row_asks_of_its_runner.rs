@@ -14,9 +14,7 @@ use shook_schema_testing::{checked, first_row, read};
 
 /// A row of `event` of `front` that carries `extra`, then a `budget` of 17.
 fn manifest(front: &str, event: &str, extra: &str) -> String {
-    format!(
-        "name = \"m\"\n\n[[{front}.{event}]]\nname = \"a\"\nrun = [\"a\"]\n{extra}budget = 17\n"
-    )
+    shook_schema_testing::manifest(front, event, &format!("{extra}budget = 17\n"))
 }
 
 #[test]

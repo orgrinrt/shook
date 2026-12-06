@@ -1,6 +1,6 @@
-//! The walk of a declaration's events is only handed out by the declaration:
-//! its fields are private and it has no constructor, so no walk starts at a
-//! document nothing read.
+//! A struct literal of an `Events` outside the crate is refused: its fields
+//! are private. It proves that and no more; which public functions answer an
+//! `Events` is a fact of the surface this test does not hold.
 
 use renki_config::Store;
 use renki_manifest::Toml;

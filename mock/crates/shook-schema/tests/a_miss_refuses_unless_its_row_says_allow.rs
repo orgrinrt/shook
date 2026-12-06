@@ -16,7 +16,7 @@ use shook_schema::{Miss, MissWords};
 use shook_schema_testing::{checked, first_row, read, refusal};
 
 fn manifest(event: &str, extra: &str) -> String {
-    format!("name = \"m\"\n\n[[claude.{event}]]\nname = \"a\"\nrun = [\"a\"]\n{extra}")
+    shook_schema_testing::manifest("claude", event, extra)
 }
 
 #[test]
@@ -99,8 +99,8 @@ fn a_declaration_names_no_default_for_a_miss() {
 
 #[test]
 fn a_row_with_no_miss_refuses_whatever_its_front() {
-    let text = "name = \"m\"\n\n[[git.pre-commit]]\nname = \"a\"\nrun = [\"a\"]\n";
-    first_row(GIT, text, "pre-commit", |row, rule| {
+    let text = shook_schema_testing::manifest("git", "pre-commit", "");
+    first_row(GIT, &text, "pre-commit", |row, rule| {
         assert_eq!(read(row.miss(rule)), Maybe::Is(Miss::Refuse));
     });
 }

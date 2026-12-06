@@ -1,222 +1,225 @@
-//! Every variant of `Fault` has a fixture that is refused with it, at the key
-//! it stands at and with its words, and the places a variant stands at that
-//! were tested at one event or one value are refused at each.
+//! Every variant of `Fault` has fixtures that are refused with it, at the key
+//! each stands at and with its words, written one row a variant: a variant no
+//! row names stops the build. The places a variant stands at that were tested
+//! at one event or one value are refused at each.
 
 #[path = "common/claude.rs"]
 mod claude;
 #[path = "common/git.rs"]
 mod git;
+#[macro_use]
+#[path = "common/held.rs"]
+mod held;
 
 use claude::CLAUDE;
 use git::GIT;
 use notko::Outcome;
 use shook_schema::{Fault, check, manifest_name};
-use shook_schema_testing::{declared, stack};
+use shook_schema_testing::{checked, declared, manifest, row, stack};
 
-/// The variant's name. No arm but the variants, so a variant added stops the
-/// build here until it has a fixture below.
-fn variant(fault: &Fault<'_>) -> &'static str {
-    match fault {
-        Fault::UnknownEvent => "UnknownEvent",
-        Fault::UnknownKey => "UnknownKey",
-        Fault::NotRows => "NotRows",
-        Fault::WrongKind(_) => "WrongKind",
-        Fault::PathsUntouched => "PathsUntouched",
-        Fault::StdinFixed => "StdinFixed",
-        Fault::RunsAttached => "RunsAttached",
-        Fault::NeverBlocks => "NeverBlocks",
-        Fault::RunsDetached => "RunsDetached",
-        Fault::EmptyRun => "EmptyRun",
-        Fault::Missing(_) => "Missing",
-        Fault::BadName => "BadName",
-        Fault::Unnamed => "Unnamed",
-        Fault::NamedTwice(_) => "NamedTwice",
-    }
+/// What a fixture is refused by: `check` against a declaration, or the
+/// manifest's own name.
+enum By {
+    Check(&'static str),
+    Name,
 }
 
-const VARIANTS: [&str; 14] = [
-    "UnknownEvent",
-    "UnknownKey",
-    "NotRows",
-    "WrongKind",
-    "PathsUntouched",
-    "StdinFixed",
-    "RunsAttached",
-    "NeverBlocks",
-    "RunsDetached",
-    "EmptyRun",
-    "Missing",
-    "BadName",
-    "Unnamed",
-    "NamedTwice",
-];
+/// A fixture: what refuses it, the manifest, the key and the words.
+type Case = (By, String, &'static str, &'static str);
 
-/// The variant, the key and the words `check` refuses the manifest `manifest`
-/// with, against the declaration `declaration`; none where it passes.
-fn refused(declaration: &str, manifest: &str) -> Option<(&'static str, String, String)> {
-    declared(declaration, |d| {
-        stack(&[("shook.toml", manifest)], |s| {
-            match check(d, s) {
-                Outcome::Ok(()) => None,
-                Outcome::Err(bad) => {
-                    Some((variant(&bad.fault()), bad.key().to_owned(), bad.to_string()))
-                },
-            }
-        })
-    })
-}
-
-/// The same for the refusal of the manifest's own name.
-fn unnamed(manifest: &str) -> Option<(&'static str, String, String)> {
-    stack(&[("shook.toml", manifest)], |s| {
-        match manifest_name(s) {
-            Outcome::Ok(_) => None,
-            Outcome::Err(bad) => {
-                Some((variant(&bad.fault()), bad.key().to_owned(), bad.to_string()))
+/// The row of the variant, the key and the words the manifest `text` is
+/// refused with by `by`; none where it passes.
+fn refused(by: &By, text: &str) -> Option<(&'static str, String, String)> {
+    stack(&[("shook.toml", text)], |s| {
+        match by {
+            By::Check(declaration) => {
+                declared(declaration, |d| {
+                    match check(d, s) {
+                        Outcome::Ok(()) => None,
+                        Outcome::Err(bad) => {
+                            Some((row_of(&bad.fault()), bad.key().to_owned(), bad.to_string()))
+                        },
+                    }
+                })
+            },
+            By::Name => {
+                match manifest_name(s) {
+                    Outcome::Ok(_) => None,
+                    Outcome::Err(bad) => {
+                        Some((row_of(&bad.fault()), bad.key().to_owned(), bad.to_string()))
+                    },
+                }
             },
         }
     })
 }
 
-fn manifest(rows: &str) -> String {
+/// A manifest named `m` holding `rows`.
+fn rows(rows: &str) -> String {
     format!("name = \"m\"\n\n{rows}")
 }
 
 const ROW: &str = "[[git.pre-commit]]\nname = \"fmt\"\nrun = [\"cargo\", \"fmt\"]\n";
 
-/// A fixture of each variant `check` answers: the declaration, the manifest,
-/// the variant, the key and the words.
-fn fixtures() -> Vec<(&'static str, String, &'static str, &'static str, String)> {
-    let row = |event: &str, extra: &str| {
-        manifest(&format!(
-            "[[{event}]]\nname = \"a\"\nrun = [\"a\"]\n{extra}"
-        ))
-    };
-    vec![
+held! {
+    Case, Fault<'_>,
+    Fault::UnknownEvent => [
         (
-            GIT,
-            row("git.pre-rebase", ""),
-            "UnknownEvent",
+            By::Check(GIT),
+            manifest("git", "pre-rebase", ""),
             "git.pre-rebase.0.name",
-            "git.pre-rebase.0.name: the front declares no event pre-rebase".into(),
+            "git.pre-rebase.0.name: the front declares no event pre-rebase",
         ),
+    ],
+    Fault::UnknownKey => [
         (
-            GIT,
-            manifest(&format!("{ROW}matcher = \"x\"\n")),
-            "UnknownKey",
+            By::Check(GIT),
+            rows(&format!("{ROW}matcher = \"x\"\n")),
             "git.pre-commit.0.matcher",
-            "git.pre-commit.0.matcher is neither a base key nor a key the front declares".into(),
+            "git.pre-commit.0.matcher is neither a base key nor a key the front declares",
         ),
+    ],
+    Fault::NotRows => [
         (
-            GIT,
+            By::Check(GIT),
             "name = \"m\"\ngit = 1\n".into(),
-            "NotRows",
             "git",
-            "git holds no array of tables, which rows are".into(),
+            "git holds no array of tables, which rows are",
         ),
+    ],
+    Fault::WrongKind(_) => [
         (
-            GIT,
-            manifest(&format!("{ROW}answers = \"yes\"\n")),
-            "WrongKind",
+            By::Check(GIT),
+            rows(&format!("{ROW}answers = \"yes\"\n")),
             "git.pre-commit.0.answers",
-            "git.pre-commit.0.answers: \"yes\" is not bool".into(),
+            "git.pre-commit.0.answers: \"yes\" is not bool",
         ),
+    ],
+    Fault::PathsUntouched => [
         (
-            GIT,
-            row("git.pre-push", "paths = [\"*\"]\n"),
-            "PathsUntouched",
+            By::Check(GIT),
+            manifest("git", "pre-push", "paths = [\"*\"]\n"),
             "git.pre-push.0.paths",
-            "git.pre-push.0.paths: the event pre-push touches no paths".into(),
+            "git.pre-push.0.paths: the event pre-push touches no paths",
         ),
+    ],
+    Fault::StdinFixed => [
         (
-            GIT,
-            row("git.pre-push", "stdin = \"none\"\n"),
-            "StdinFixed",
+            By::Check(GIT),
+            manifest("git", "pre-push", "stdin = \"none\"\n"),
             "git.pre-push.0.stdin",
-            "git.pre-push.0.stdin: the platform fixes the stdin of the event pre-push".into(),
+            "git.pre-push.0.stdin: the platform fixes the stdin of the event pre-push",
         ),
+    ],
+    Fault::RunsAttached => [
         (
-            CLAUDE,
-            row("claude.PermissionRequest", "async = true\n"),
-            "RunsAttached",
+            By::Check(CLAUDE),
+            manifest("claude", "PermissionRequest", "async = true\n"),
             "claude.PermissionRequest.0.async",
             "claude.PermissionRequest.0.async: the rows of the event PermissionRequest may not \
-             run detached"
-                .into(),
+             run detached",
         ),
+    ],
+    Fault::NeverBlocks => [
         (
-            GIT,
-            row("git.post-commit", "miss = \"allow\"\n"),
-            "NeverBlocks",
+            By::Check(GIT),
+            manifest("git", "post-commit", "miss = \"allow\"\n"),
             "git.post-commit.0.miss",
             "git.post-commit.0.miss: the event post-commit does not block, so nothing answers a \
-             miss"
-                .into(),
+             miss",
         ),
+    ],
+    Fault::RunsDetached => [
         (
-            CLAUDE,
-            row("claude.PreToolUse", "async = true\nmiss = \"allow\"\n"),
-            "RunsDetached",
+            By::Check(CLAUDE),
+            manifest("claude", "PreToolUse", "async = true\nmiss = \"allow\"\n"),
             "claude.PreToolUse.0.miss",
-            "claude.PreToolUse.0.miss: the row runs detached, so nothing answers its miss".into(),
+            "claude.PreToolUse.0.miss: the row runs detached, so nothing answers its miss",
         ),
+    ],
+    Fault::EmptyRun => [
         (
-            GIT,
-            manifest("[[git.pre-commit]]\nname = \"a\"\nrun = []\n"),
-            "EmptyRun",
+            By::Check(GIT),
+            rows("[[git.pre-commit]]\nname = \"a\"\nrun = []\n"),
             "git.pre-commit.0.run",
-            "git.pre-commit.0.run names no program; a row runs one".into(),
+            "git.pre-commit.0.run names no program; a row runs one",
         ),
+    ],
+    Fault::Missing(_) => [
         (
-            GIT,
-            manifest("[[git.pre-commit]]\nrun = [\"a\"]\n"),
-            "Missing",
+            By::Check(GIT),
+            rows("[[git.pre-commit]]\nrun = [\"a\"]\n"),
             "git.pre-commit.0",
-            "git.pre-commit.0 has no name; every row has one".into(),
+            "git.pre-commit.0 has no name; every row has one",
         ),
         (
-            GIT,
-            manifest("[[git.pre-commit]]\nname = \"a/b\"\nrun = [\"a\"]\n"),
-            "BadName",
+            By::Check(GIT),
+            rows("[[git.pre-commit]]\nname = \"a\"\n"),
+            "git.pre-commit.0",
+            "git.pre-commit.0 has no run; every row has one",
+        ),
+        (
+            By::Check(GIT),
+            rows(&format!("{ROW}[[git.pre-commit]]\nname = \"b\"\n")),
+            "git.pre-commit.1",
+            "git.pre-commit.1 has no run; every row has one",
+        ),
+    ],
+    Fault::BadName => [
+        (
+            By::Check(GIT),
+            rows("[[git.pre-commit]]\nname = \"a/b\"\nrun = [\"a\"]\n"),
             "git.pre-commit.0.name",
-            "git.pre-commit.0.name is empty or holds a /, which joins full names".into(),
+            "git.pre-commit.0.name is empty or holds a /, which joins full names",
         ),
         (
-            GIT,
-            manifest(&format!(
-                "{ROW}[[git.post-commit]]\nname = \"fmt\"\nrun = [\"b\"]\n"
-            )),
-            "NamedTwice",
-            "git.post-commit.0.name",
-            "git.post-commit.0.name: another row of the manifest is named fmt".into(),
+            By::Name,
+            "name = \"a/b\"\n".into(),
+            "name",
+            "name is empty or holds a /, which joins full names",
         ),
-    ]
+        (
+            By::Name,
+            "name = \"\"\n".into(),
+            "name",
+            "name is empty or holds a /, which joins full names",
+        ),
+    ],
+    Fault::Unnamed => [
+        (
+            By::Name,
+            "x = 1\n".into(),
+            "name",
+            "the manifest has no name; every manifest has one",
+        ),
+    ],
+    Fault::NamedTwice(_) => [
+        (
+            By::Check(GIT),
+            rows(&format!("{ROW}[[git.post-commit]]\nname = \"fmt\"\nrun = [\"b\"]\n")),
+            "git.post-commit.0.name",
+            "git.post-commit.0.name: another row of the manifest is named fmt",
+        ),
+    ],
 }
 
 #[test]
-fn every_variant_has_a_fixture_refused_with_its_key_and_words() {
-    let mut held = Vec::new();
-    for (declaration, text, want, key, words) in fixtures() {
-        let got = refused(declaration, &text).expect("refused");
+fn every_fixture_is_refused_with_its_variant_its_key_and_words() {
+    for (variant, (by, text, key, words)) in fixtures() {
+        let got = refused(&by, &text).expect("refused");
         assert_eq!(
             (got.0, got.1.as_str(), got.2.as_str()),
-            (want, key, words.as_str())
+            (variant, key, words),
+            "{text}"
         );
-        held.push(got.0);
     }
-    let got = unnamed("x = 1\n").expect("refused");
-    assert_eq!(
-        (got.0, got.1.as_str(), got.2.as_str()),
-        (
-            "Unnamed",
-            "name",
-            "the manifest has no name; every manifest has one"
-        )
-    );
-    held.push(got.0);
-    for name in VARIANTS {
-        assert!(held.contains(&name), "{name} has a fixture");
-    }
+}
+
+/// The key and the debug words of the fault `check` refuses `text` with
+/// against `declaration`.
+fn fault(declaration: &str, text: &str) -> (String, String) {
+    let (key, fault, _) = checked(declaration, text).expect("refused");
+    (key, fault)
 }
 
 /// The events of a front that touch no path, and every key a row may not
@@ -232,15 +235,12 @@ fn paths_is_refused_on_each_event_that_touches_none() {
         ),
     ] {
         for event in events {
-            let text = manifest(&format!(
-                "[[{front}.{event}]]\nname = \"a\"\nrun = [\"a\"]\npaths = [\"*.rs\"]\n"
-            ));
-            let got = refused(declaration, &text).expect("refused");
+            let text = manifest(front, event, "paths = [\"*.rs\"]\n");
             assert_eq!(
-                (got.0, got.1.as_str()),
+                fault(declaration, &text),
                 (
-                    "PathsUntouched",
-                    format!("{front}.{event}.0.paths").as_str()
+                    format!("{front}.{event}.0.paths"),
+                    "PathsUntouched".to_owned()
                 ),
                 "{event}"
             );
@@ -260,13 +260,10 @@ fn a_key_no_front_declared_is_refused_on_an_event_of_each_kind() {
         (CLAUDE, "claude", "Notification"),
     ] {
         for key in ["shell", "once", "statusMessage", "timeout"] {
-            let text = manifest(&format!(
-                "[[{front}.{event}]]\nname = \"a\"\nrun = [\"a\"]\n{key} = \"x\"\n"
-            ));
-            let got = refused(declaration, &text).expect("refused");
+            let text = manifest(front, event, &format!("{key} = \"x\"\n"));
             assert_eq!(
-                (got.0, got.1.as_str()),
-                ("UnknownKey", format!("{front}.{event}.0.{key}").as_str()),
+                fault(declaration, &text),
+                (format!("{front}.{event}.0.{key}"), "UnknownKey".to_owned()),
                 "{event} {key}"
             );
         }
@@ -276,13 +273,10 @@ fn a_key_no_front_declared_is_refused_on_an_event_of_each_kind() {
 #[test]
 fn a_stdin_of_its_own_is_refused_for_each_word_and_for_none() {
     for word in ["none", "replay", "pass", "all"] {
-        let text = manifest(&format!(
-            "[[git.pre-push]]\nname = \"a\"\nrun = [\"a\"]\nstdin = \"{word}\"\n"
-        ));
-        let got = refused(GIT, &text).expect("refused");
+        let text = manifest("git", "pre-push", &format!("stdin = \"{word}\"\n"));
         assert_eq!(
-            (got.0, got.1.as_str()),
-            ("StdinFixed", "git.pre-push.0.stdin"),
+            fault(GIT, &text),
+            ("git.pre-push.0.stdin".to_owned(), "StdinFixed".to_owned()),
             "{word}"
         );
     }
@@ -291,46 +285,59 @@ fn a_stdin_of_its_own_is_refused_for_each_word_and_for_none() {
 #[test]
 fn a_stdin_the_platform_does_not_fix_is_read_for_each_word() {
     for word in ["none", "replay", "pass"] {
-        let text = manifest(&format!("{ROW}stdin = \"{word}\"\n"));
-        assert_eq!(refused(GIT, &text), None, "{word}");
+        let text = rows(&format!("{ROW}stdin = \"{word}\"\n"));
+        assert_eq!(checked(GIT, &text), None, "{word}");
     }
-    let text = manifest(&format!("{ROW}stdin = \"all\"\n"));
-    let got = refused(GIT, &text).expect("refused");
-    assert_eq!(
-        (got.0, got.1.as_str()),
-        ("WrongKind", "git.pre-commit.0.stdin")
-    );
+    let text = rows(&format!("{ROW}stdin = \"all\"\n"));
+    let (key, fault) = fault(GIT, &text);
+    assert_eq!(key, "git.pre-commit.0.stdin");
+    assert!(fault.starts_with("WrongKind"), "{fault}");
 }
 
 #[test]
 fn a_text_key_a_front_declares_is_refused_for_a_number_a_boolean_and_a_list() {
     for value in ["1", "true", "[\"a\"]"] {
-        let text = manifest(&format!("{ROW}colour = {value}\n"));
-        let got = refused(GIT, &text).expect("refused");
-        assert_eq!(
-            (got.0, got.1.as_str()),
-            ("WrongKind", "git.pre-commit.0.colour"),
-            "{value}"
-        );
+        let text = rows(&format!("{ROW}colour = {value}\n"));
+        let (key, fault) = fault(GIT, &text);
+        assert_eq!(key, "git.pre-commit.0.colour", "{value}");
+        assert!(fault.starts_with("WrongKind"), "{value}: {fault}");
     }
 }
 
 #[test]
 fn an_event_that_is_no_array_of_tables_is_not_rows() {
     for event in ["git.pre-commit = 1\n", "[git.pre-commit]\nname = \"a\"\n"] {
-        let got = refused(GIT, &manifest(event)).expect("refused");
         assert_eq!(
-            (got.0, got.1.as_str()),
-            ("NotRows", "git.pre-commit"),
+            fault(GIT, &rows(event)),
+            ("git.pre-commit".to_owned(), "NotRows".to_owned()),
             "{event}"
         );
     }
 }
 
 #[test]
-fn the_manifest_s_name_outside_its_grammar_is_a_bad_name() {
-    for name in ["", "a/b"] {
-        let got = unnamed(&format!("name = \"{name}\"\n")).expect("refused");
-        assert_eq!((got.0, got.1.as_str()), ("BadName", "name"), "{name:?}");
+fn a_row_with_no_name_and_no_run_is_refused_for_its_name_first() {
+    let (key, fault) = fault(GIT, &rows("[[git.pre-commit]]\nstdin = \"none\"\n"));
+    assert_eq!(
+        (key.as_str(), fault.as_str()),
+        ("git.pre-commit.0", "Missing(\"name\")")
+    );
+}
+
+#[test]
+fn a_row_with_no_run_is_refused_on_each_event_it_stands_on() {
+    for (declaration, front, event) in [
+        (GIT, "git", "pre-push"),
+        (GIT, "git", "post-commit"),
+        (CLAUDE, "claude", "Stop"),
+    ] {
+        let text = rows(&format!("[[{front}.{event}]]\nname = \"a\"\n"));
+        assert_eq!(
+            fault(declaration, &text),
+            (format!("{front}.{event}.0"), "Missing(\"run\")".to_owned()),
+            "{event}"
+        );
     }
+    let text = row("git", "pre-push", "");
+    assert_eq!(checked(GIT, &rows(&text)), None);
 }

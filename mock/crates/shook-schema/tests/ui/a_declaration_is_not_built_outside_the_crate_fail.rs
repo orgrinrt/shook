@@ -1,5 +1,5 @@
-//! A `Declaration` is only built by reading a document, which refuses an event
-//! it cannot read: its fields are private and it has no other constructor.
+//! A struct literal of a `Declaration` outside the crate is refused: its
+//! fields are private. It proves that and no more.
 
 use renki_config::Store;
 use renki_manifest::Toml;

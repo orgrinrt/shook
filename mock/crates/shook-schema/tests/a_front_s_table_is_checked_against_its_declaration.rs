@@ -61,7 +61,7 @@ fn fault(text: &str) -> (String, Maybe<usize>, String, String) {
 
 #[test]
 fn an_event_the_declaration_does_not_name_is_refused() {
-    let got = fault("[[git.pre-rebase]]\nname = \"a\"\nrun = [\"a\"]\n");
+    let got = fault(&shook_schema_testing::row("git", "pre-rebase", ""));
     assert_eq!(
         got,
         (
@@ -176,7 +176,11 @@ fn every_kind_renki_config_names_is_checked_as_a_row_key() {
 
 #[test]
 fn paths_on_an_event_that_touches_none_is_refused() {
-    let got = fault("[[git.pre-push]]\nname = \"a\"\nrun = [\"a\"]\npaths = [\"*\"]\n");
+    let got = fault(&shook_schema_testing::row(
+        "git",
+        "pre-push",
+        "paths = [\"*\"]\n",
+    ));
     assert_eq!(
         (got.2.as_str(), got.3.as_str()),
         ("git.pre-push.0.paths", "PathsUntouched")
@@ -185,7 +189,11 @@ fn paths_on_an_event_that_touches_none_is_refused() {
 
 #[test]
 fn stdin_on_an_event_whose_stdin_the_platform_fixes_is_refused() {
-    let got = fault("[[git.pre-push]]\nname = \"a\"\nrun = [\"a\"]\nstdin = \"none\"\n");
+    let got = fault(&shook_schema_testing::row(
+        "git",
+        "pre-push",
+        "stdin = \"none\"\n",
+    ));
     assert_eq!(
         (got.2.as_str(), got.3.as_str()),
         ("git.pre-push.0.stdin", "StdinFixed")

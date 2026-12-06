@@ -171,6 +171,29 @@ fn an_event_spelled_with_dotted_keys_is_walked_once() {
 }
 
 #[test]
+fn an_event_named_blocks_is_walked_once_under_that_name() {
+    let alone = "front = \"git\"\ndoors = [\"hook\"]\n\
+        [events.blocks]\nblocks = true\ndoors = [\"hook\"]\n";
+    let beside = format!("{alone}[events.stop]\nblocks = false\ndoors = [\"hook\"]\n");
+    let dotted = "front = \"git\"\ndoors = [\"hook\"]\n\
+        events.blocks.blocks = false\nevents.blocks.doors = [\"hook\"]\n";
+    for (text, names_walked) in [
+        (alone.to_owned(), &["blocks"][..]),
+        (beside, &["blocks", "stop"][..]),
+        (dotted.to_owned(), &["blocks"][..]),
+    ] {
+        declared(&text, |d| {
+            let seen = walked(d);
+            assert_eq!(names(&seen), names_walked, "{text}");
+            for (name, got) in &seen {
+                let one = d.event(name).expect("the walk names an event it holds");
+                assert_eq!(got, &read(&one), "{name}");
+            }
+        });
+    }
+}
+
+#[test]
 fn an_event_a_read_refuses_is_in_no_declaration_to_walk() {
     for (text, key) in [
         (

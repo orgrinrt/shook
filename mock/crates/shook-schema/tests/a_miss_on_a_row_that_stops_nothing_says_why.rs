@@ -14,7 +14,7 @@ use shook_schema::Fault;
 use shook_schema_testing::{checked, first_row, read};
 
 fn manifest(front: &str, event: &str, extra: &str) -> String {
-    format!("name = \"m\"\n\n[[{front}.{event}]]\nname = \"a\"\nrun = [\"a\"]\n{extra}")
+    shook_schema_testing::manifest(front, event, extra)
 }
 
 /// The key, the fault and the words `checked` answers for `extra` on the row

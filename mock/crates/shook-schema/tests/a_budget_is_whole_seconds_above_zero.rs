@@ -15,7 +15,7 @@ use shook_schema::Budget;
 use shook_schema_testing::{checked, first_row, read};
 
 fn manifest(extra: &str) -> String {
-    format!("name = \"m\"\n\n[[claude.PreToolUse]]\nname = \"a\"\nrun = [\"a\"]\n{extra}")
+    shook_schema_testing::manifest("claude", "PreToolUse", extra)
 }
 
 #[test]
@@ -58,8 +58,8 @@ fn the_most_seconds_a_budget_holds_is_read() {
 
 #[test]
 fn a_budget_reads_the_same_on_a_front_with_no_detached_event() {
-    let text = "name = \"m\"\n\n[[git.post-commit]]\nname = \"a\"\nrun = [\"a\"]\nbudget = 1\n";
-    assert_eq!(checked(GIT, text), None);
+    let text = shook_schema_testing::manifest("git", "post-commit", "budget = 1\n");
+    assert_eq!(checked(GIT, &text), None);
     let (_, fault, _) = checked(GIT, &text.replace("budget = 1", "budget = 0")).expect("refused");
     assert!(fault.starts_with("WrongKind"), "{fault}");
 }

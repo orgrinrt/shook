@@ -16,7 +16,7 @@ use shook_schema::Budget;
 use shook_schema_testing::{checked, first_row, parse_refusal, read};
 
 fn manifest(extra: &str) -> String {
-    format!("name = \"m\"\n\n[[claude.PreToolUse]]\nname = \"a\"\nrun = [\"a\"]\n{extra}")
+    shook_schema_testing::manifest("claude", "PreToolUse", extra)
 }
 
 const KEY: &str = "claude.PreToolUse.0.budget";
@@ -76,9 +76,8 @@ fn the_most_and_the_least_an_i64_holds_are_refused_as_integers_no_budget_is() {
 #[test]
 fn the_same_values_are_refused_under_a_front_with_no_detached_event() {
     for value in ["1.5", "\"5s\"", "9223372036854775807", "0"] {
-        let text = format!(
-            "name = \"m\"\n\n[[git.pre-commit]]\nname = \"a\"\nrun = [\"a\"]\nbudget = {value}\n"
-        );
+        let text =
+            shook_schema_testing::manifest("git", "pre-commit", &format!("budget = {value}\n"));
         let (key, fault, _) = checked(GIT, &text).expect("refused");
         assert_eq!(key, "git.pre-commit.0.budget", "{value}");
         assert!(fault.starts_with("WrongKind"), "{value}: {fault}");
