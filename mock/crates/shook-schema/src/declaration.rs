@@ -9,7 +9,6 @@ use renki_config::{
     BadValue,
     Bool,
     Declared,
-    Got,
     Kind,
     List,
     Literal,
@@ -287,13 +286,7 @@ fn is_front(name: &str) -> bool {
 /// The refusal of the literal `lit` at `key`, where a table stands: a value of
 /// the kind `table`.
 fn not_a_table<'a, St: Store>(key: &'a str, lit: Literal<'a, St>) -> BadDeclaration<'a> {
-    let got = match lit {
-        Literal::Bool(_) => Got::Bool,
-        Literal::Int(_) => Got::Int,
-        Literal::Str(text) => Got::Text(text),
-        Literal::List(_) => Got::List,
-    };
-    BadDeclaration::WrongKind(key, BadValue::new("table", got))
+    BadDeclaration::WrongKind(key, BadValue::new("table", lit.got()))
 }
 
 /// The value of the field `field` of the event `event`, the one place an
