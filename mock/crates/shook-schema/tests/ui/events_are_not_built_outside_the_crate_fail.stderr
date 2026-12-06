@@ -1,0 +1,9 @@
+error[E0451]: fields `declaration` and `keys` of struct `Events` are private
+  --> tests/ui/events_are_not_built_outside_the_crate_fail.rs:14:9
+   |
+13 |     Events {
+   |     ------ in this type
+14 |         declaration,
+   |         ^^^^^^^^^^^ private field
+15 |         keys,
+   |         ^^^^ private field

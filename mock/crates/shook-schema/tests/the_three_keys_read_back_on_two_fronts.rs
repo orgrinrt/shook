@@ -1,21 +1,16 @@
 //! `async`, `miss` and `budget` are base keys: the rows of two fronts in one
 //! manifest carry them, each checked against its own front's declaration.
 
-#[path = "common/checked.rs"]
-mod checked;
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/front.rs"]
-mod front;
-#[path = "common/stack.rs"]
-mod stack;
+#[path = "common/claude.rs"]
+mod claude;
+#[path = "common/git.rs"]
+mod git;
 
-use checked::checked;
-use declared::GIT;
-use front::{CLAUDE, first_row, read};
+use claude::CLAUDE;
+use git::GIT;
 use notko::{Maybe, Outcome};
 use shook_schema::Miss;
+use shook_schema_testing::{checked, first_row, read};
 
 const MANIFEST: &str = "name = \"m\"\n\n\
     [[git.pre-commit]]\nname = \"fmt\"\nrun = [\"cargo\", \"fmt\"]\nmiss = \"allow\"\nbudget = 60\n\

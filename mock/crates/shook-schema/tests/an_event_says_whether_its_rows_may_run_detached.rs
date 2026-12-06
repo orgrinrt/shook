@@ -1,26 +1,14 @@
 //! A front's declaration marks the events a row may run detached on, and a
 //! row's `async` is read only on those.
 
-#[path = "common/checked.rs"]
-mod checked;
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/front.rs"]
-mod front;
-#[path = "common/refusal.rs"]
-mod refusal;
-#[path = "common/stack.rs"]
-mod stack;
+#[path = "common/claude.rs"]
+mod claude;
+#[path = "common/git.rs"]
+mod git;
 
-use checked::checked;
-use declared::{GIT, declared};
-use front::{CLAUDE, first_row, read};
-use refusal::refusal;
-
-fn manifest(rows: &str) -> String {
-    format!("name = \"m\"\n\n{rows}")
-}
+use claude::CLAUDE;
+use git::GIT;
+use shook_schema_testing::{checked, declared, first_row, manifest, read, refusal};
 
 #[test]
 fn a_declaration_reads_back_whether_each_event_lets_a_row_detach() {
@@ -42,9 +30,10 @@ fn an_event_s_mark_that_is_no_boolean_is_refused_where_it_stands() {
 
 #[test]
 fn a_row_s_async_is_read_back_and_is_false_where_absent() {
-    let rows = "[[claude.PreToolUse]]\nname = \"a\"\nrun = [\"a\"]\nasync = true\n\
-                [[claude.Notification]]\nname = \"b\"\nrun = [\"b\"]\n";
-    let text = manifest(rows);
+    let text = format!(
+        "{}[[claude.Notification]]\nname = \"b\"\nrun = [\"b\"]\n",
+        manifest("claude", "PreToolUse", "async = true\n")
+    );
     assert_eq!(checked(CLAUDE, &text), None);
     first_row(CLAUDE, &text, "PreToolUse", |row, rule| {
         assert!(read(row.detached(rule)));
@@ -57,9 +46,7 @@ fn a_row_s_async_is_read_back_and_is_false_where_absent() {
 #[test]
 fn a_row_s_async_on_an_event_whose_rows_may_not_detach_is_refused_by_name() {
     for (event, value) in [("PermissionRequest", "true"), ("Stop", "true"), ("Stop", "false")] {
-        let text = manifest(&format!(
-            "[[claude.{event}]]\nname = \"a\"\nrun = [\"a\"]\nasync = {value}\n"
-        ));
+        let text = manifest("claude", event, &format!("async = {value}\n"));
         let (key, fault, said) = checked(CLAUDE, &text).expect("refused");
         assert_eq!(key, format!("claude.{event}.0.async"));
         assert_eq!(fault, "RunsAttached");
@@ -69,7 +56,7 @@ fn a_row_s_async_on_an_event_whose_rows_may_not_detach_is_refused_by_name() {
 
 #[test]
 fn a_row_s_async_that_is_no_boolean_is_refused() {
-    let text = manifest("[[claude.PreToolUse]]\nname = \"a\"\nrun = [\"a\"]\nasync = \"yes\"\n");
+    let text = manifest("claude", "PreToolUse", "async = \"yes\"\n");
     let (key, fault, _) = checked(CLAUDE, &text).expect("refused");
     assert_eq!(key, "claude.PreToolUse.0.async");
     assert!(fault.starts_with("WrongKind"), "{fault}");

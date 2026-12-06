@@ -75,7 +75,7 @@ dependencies = [
 [[package]]
 name = "renki-config"
 version = "0.0.3-rc.1"
-source = "git+https://github.com/orgrinrt/renki?rev=3be478512334e4764443a1e16d998c5f1d987c81#3be478512334e4764443a1e16d998c5f1d987c81"
+source = "git+https://github.com/orgrinrt/renki?rev=e24a63ed141cefd44cb06d9581d8a4c3a41b0ce4#e24a63ed141cefd44cb06d9581d8a4c3a41b0ce4"
 dependencies = [
  "notko",
 ]
@@ -83,7 +83,7 @@ dependencies = [
 [[package]]
 name = "renki-manifest"
 version = "0.0.1-rc.1"
-source = "git+https://github.com/orgrinrt/renki?rev=3be478512334e4764443a1e16d998c5f1d987c81#3be478512334e4764443a1e16d998c5f1d987c81"
+source = "git+https://github.com/orgrinrt/renki?rev=e24a63ed141cefd44cb06d9581d8a4c3a41b0ce4#e24a63ed141cefd44cb06d9581d8a4c3a41b0ce4"
 dependencies = [
  "libc",
  "notko",
@@ -149,8 +149,19 @@ dependencies = [
  "notko",
  "renki-config",
  "renki-manifest",
- "tomlfuse-parse",
+ "shook-schema-testing",
  "trybuild",
+]
+
+[[package]]
+name = "shook-schema-testing"
+version = "0.0.1"
+dependencies = [
+ "notko",
+ "renki-config",
+ "renki-manifest",
+ "shook-schema",
+ "tomlfuse-parse",
 ]
 
 [[package]]

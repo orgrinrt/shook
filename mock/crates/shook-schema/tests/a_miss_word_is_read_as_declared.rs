@@ -2,26 +2,21 @@
 //! declared in, with the spaces around it left out, and a row that is not
 //! detached on a blocking event reads its `allow` back.
 
-#[path = "common/checked.rs"]
-mod checked;
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/front.rs"]
-mod front;
-#[path = "common/stack.rs"]
-mod stack;
+#[path = "common/claude.rs"]
+mod claude;
+#[path = "common/git.rs"]
+mod git;
 
-use checked::checked;
-use declared::GIT;
-use front::{CLAUDE, first_row, read};
+use claude::CLAUDE;
+use git::GIT;
 use notko::{Maybe, Outcome};
 use renki_config::{BadValue, Choices, Got, Literal};
 use renki_manifest::Toml;
 use shook_schema::{Miss, MissWords};
+use shook_schema_testing::{checked, first_row, read};
 
 fn manifest(extra: &str) -> String {
-    format!("name = \"m\"\n\n[[claude.PreToolUse]]\nname = \"a\"\nrun = [\"a\"]\n{extra}")
+    shook_schema_testing::manifest("claude", "PreToolUse", extra)
 }
 
 #[test]
@@ -50,9 +45,7 @@ fn a_word_in_another_case_or_with_a_space_inside_is_refused() {
 #[test]
 fn the_same_words_are_read_the_same_under_another_front() {
     let row = |word: &str| {
-        format!(
-            "name = \"m\"\n\n[[git.pre-commit]]\nname = \"a\"\nrun = [\"a\"]\nmiss = \"{word}\"\n"
-        )
+        shook_schema_testing::manifest("git", "pre-commit", &format!("miss = \"{word}\"\n"))
     };
     assert_eq!(checked(GIT, &row("allow")), None);
     assert_eq!(checked(GIT, &row(" allow ")), None);

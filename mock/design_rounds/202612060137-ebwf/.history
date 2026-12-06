@@ -1,0 +1,50 @@
+0afa074 chore: lock src changelist 202612060137-ebwf
+2890147 docs: claim the test of the shelves in the source changelist
+7720d3e test: size the shelves of a parsed document from the document
+ef6a3b1 docs: replace the source changelist of the front support round
+6b5dce0 chore: lock doc changelist 202612060137-ebwf
+aedd6a9 docs: say what a walk of a declaration's events costs
+22630ab chore: unlock design round, deprecate src and unlock doc
+fb831ae test: hold every refusal of a declaration and of a row by variant
+2439b94 feat: walk the events of a declaration in `shook-schema`
+fc1a71a refactor: take the schema's test helpers from a crate beside it
+00fc002 docs: open the source changelist of the front support round
+01e487c chore: lock doc changelist 202612060137-ebwf
+6d2d4d3 docs: design the events walk and the testing crate for a front
+dd49065 docs: open the round on what a front takes from the schema
+760753d feat: read detached rows, a miss and a budget in `shook-schema`
+ff34dd5 docs: render the design of the held refusals and the split fault
+c4f6aeb chore: close design round 202612060007-bk7o
+16d9c74 chore: lock src changelist 202612060007-bk7o
+14d6ca1 docs: claim the research note in the source changelist
+7b139a3 docs: give the page and the sentence of a detached hook's timeout
+b2ab158 fix: say which of two causes a miss on a row that stops nothing has
+e731a27 test: hold the refusals of a budget and a miss word in `shook-schema`
+0227b8b docs: claim the source of the held refusals and the split fault
+5f06fca chore: lock doc changelist 202612060007-bk7o
+cfea924 docs: design the held refusals and the split of a miss on nothing
+3a682b6 docs: open the round on what the detached rows round left open
+4e67f97 docs: name no branch in the history of `202612051716`
+643f8c1 chore: close design round 202612051716
+6e8e951 docs: render the design of detached rows, a miss and a budget
+ec12626 test: match the formatted fixture in the compile-fail output
+5ef9bfe docs: lock the source changelist of the detached rows round
+f7a555c test: pin detached rows, a miss and a budget in `shook-schema`
+f742822 feat: let a row run detached and say what its miss answers
+7c3aeb7 feat: read a miss and a budget in `shook-schema`
+22a4270 docs: lock the doc changelist and open the source changelist
+d91f18d docs: claim the compile-fail test and its dev-dependency
+6f3cca3 docs: design detached rows, a miss and a budget in `shook-schema`
+284adae docs: open the round on detached rows, a miss and a budget
+4ea3b1b docs: read what `shook-schema` holds of detached rows and budgets
+5800dbc feat: declare hook rows and their fronts in `shook-schema`
+83a5707 docs: ground the test-helper round on the repository alone
+c0347f3 chore: close design round `202612051214-t31w`
+b24a7f1 chore: lock src changelist `202612051214-t31w`
+c476aa3 test: give each schema test only the helpers it uses
+31520b7 docs: name no branch in the history of `202612051208-hq42`
+8b46a5b chore: close design round `202612051208-hq42`
+3329e59 chore: lock src changelist `202612051208-hq42`
+ef249e5 chore: open src changelist `202612051208-hq42`
+517f9e0 chore: lock doc changelist `202612051208-hq42`
+f601dea docs: reword the rounds and say what the duplicate check costs

@@ -1,17 +1,14 @@
 //! A front's declaration: what it says once read, and every refusal of one,
 //! with the key it stands at.
 
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/refusal.rs"]
-mod refusal;
+#[path = "common/git.rs"]
+mod git;
 
-use declared::{GIT, declared};
+use git::GIT;
 use notko::Maybe;
-use refusal::refusal;
 use renki_config::Walk;
 use shook_schema::{Doors, Stdin};
+use shook_schema_testing::{declared, refusal};
 
 fn names(mut doors: Doors<'_, renki_manifest::Toml>) -> Vec<String> {
     let mut out = Vec::new();

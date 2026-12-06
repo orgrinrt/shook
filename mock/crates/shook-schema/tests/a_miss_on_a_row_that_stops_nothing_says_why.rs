@@ -2,24 +2,19 @@
 //! of its two causes it is: the event does not block, or the row runs
 //! detached. Where both hold, it is the event.
 
-#[path = "common/checked.rs"]
-mod checked;
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/front.rs"]
-mod front;
-#[path = "common/stack.rs"]
-mod stack;
+#[path = "common/claude.rs"]
+mod claude;
+#[path = "common/git.rs"]
+mod git;
 
-use checked::checked;
-use declared::GIT;
-use front::{CLAUDE, first_row, read};
+use claude::CLAUDE;
+use git::GIT;
 use notko::{Maybe, Outcome};
 use shook_schema::Fault;
+use shook_schema_testing::{checked, first_row, read};
 
 fn manifest(front: &str, event: &str, extra: &str) -> String {
-    format!("name = \"m\"\n\n[[{front}.{event}]]\nname = \"a\"\nrun = [\"a\"]\n{extra}")
+    shook_schema_testing::manifest(front, event, extra)
 }
 
 /// The key, the fault and the words `checked` answers for `extra` on the row

@@ -1,0 +1,66 @@
+# shook-schema-testing. Design
+
+What a test of a front takes of `shook-schema`, in one place. A front declares
+its events in a TOML file and its tests check that file and manifests against
+it; the schema's own tests do the same over declarations of their own. Parsing
+text in memory, reading a declaration, checking a manifest and wording a
+refusal are the same steps for each, so they are written here once and the
+tests take them.
+
+The crate reads no file and no directory and runs nothing. It parses through
+`renki-manifest`'s TOML store, which is `no_std` with no allocator, into shelves
+this crate lends it from the heap, which is why the crate is not `no_std`:
+the heap is the tests', not the store's need. A test takes it as a
+dev-dependency; the schema's own tests take it too, and no copy of any helper
+stays under their `tests/common/`. The crate is not published: it carries
+`publish = false` until a release of it is decided.
+
+## The shelves
+
+A document is parsed into two shelves, the index of nodes and the spelling
+bytes, and the store sizes both: `Toml::nodes_for` of the text's length is the
+index, which is always enough, and `Toml::spelling_for` of the text and that
+index is the spelling it needs, none for a text it refuses, which the parse
+that follows then says why. This crate holds the two vectors and computes
+nothing of their size. Nothing is guessed, so a larger declaration or a longer
+manifest needs no change of a constant.
+
+## What it answers
+
+What a store answers borrows the shelves its document was parsed into, so a
+function that hands such an answer on gives it to a closure; the others return
+what they answer, and `row`, `manifest_of` and `manifest` only write text.
+
+- `declaration(text, f)`: `f` is given what `Declaration::read` answers for the
+  declaration `text` holds, the refusal where it does not read.
+- `declared(text, f)`: `f` is given the declaration `text` holds, which must
+  read, and the test fails with the refusal where it does not.
+- `refusal(text)`: the key and the words of the refusal `Declaration::read`
+  answers for `text`; the test fails where it reads.
+- `parse_refusal(text)`: the words the store refuses the document `text` with,
+  none where it parses.
+- `stack(files, f)`: `f` is given the manifest `shook` whose files, lowest
+  first, are `files`, each a file name and its text, checked as a stack.
+- `checked(declaration, manifest)`: what `check` answers for the manifest whose
+  one file `shook.toml` holds `manifest`, against the declaration text: none
+  where it passes, else the refusal's key, its fault as its debug words and the
+  refusal's words.
+- `first_row(declaration, manifest, event, f)`: `f` is given the first row of
+  `event` of the declared front and what the declaration says of the event.
+- `read(answer)`: what a row's reader answered, or the test fails with the
+  refusal's words.
+- `row(front, event, extra)`: the text of one row of `event` of `front`, named
+  `a` and running `a`, followed by `extra`, which is more keys of the row or
+  nothing.
+- `manifest(front, event, extra)`: the text of a manifest named `m` whose one
+  row is that row. It, `row` and `manifest_of` return text and hand nothing to
+  a closure.
+
+`manifest_of(rows)` is the text of a manifest named `m` holding `rows`, a text
+of rows already built, as one `row` writes or several joined. `manifest` is
+`manifest_of` of `row`.
+
+A front binds them in a few lines: the crate as a dev-dependency, and a
+`checked` of its own over its declaration's text, fed by `manifest` for the
+manifest with one row on an event and by `manifest_of` for the manifest of
+several.

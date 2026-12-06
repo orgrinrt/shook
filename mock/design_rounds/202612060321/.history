@@ -1,0 +1,50 @@
+109ad9a chore: lock src changelist 202612060332
+8248858 feat: write a manifest from rows and hold the fixtures macro
+54a5467 refactor: ask renki for the shelves and the shape of a literal
+5504abe docs: add the src changelist again, locked after its source
+b5fb1c8 chore: lock doc changelist 202612060321
+3e64754 chore: unlock design round, deprecate src and unlock doc
+1ef1305 chore: lock src changelist 202612060326
+d0a3c40 docs: add the src changelist of what the front support rounds left
+fea6677 chore: lock doc changelist 202612060321
+7f2f65a docs: reword the text builders paragraph and render the design
+9904c46 chore: lock doc changelist 202612060321
+4b73247 docs: say what the front support rounds left to renki and to a fixture
+4dd0bd7 docs: record the topic of what the front support rounds left
+f29c553 chore: move the renki pin to the trunk that sizes shelves and shapes
+ec4a4c3 docs: render the design of the held fixtures and the text builders
+1d4536d chore: close design round 202612060221-rps8
+9df6a07 chore: lock src changelist 202612060221-rps8
+85b2abd test: hold each refusal by a row of one macro and add the missing cases
+2763028 feat: write a row and a manifest of one row in the testing crate
+84adae0 fix: refuse a value where `events` or `row` stands as a wrong kind
+8393a5e docs: open the source changelist of the fixes to the front support
+166ba1c chore: lock doc changelist 202612060221-rps8
+5eb0744 docs: design the held fixtures, the table kind and the text builders
+fc307cf docs: open the round on what the front support round held
+0bd0874 docs: reword a clause of the changelist of 202612060137-ebwf
+119d98a chore: close design round 202612060137-ebwf
+0afa074 chore: lock src changelist 202612060137-ebwf
+2890147 docs: claim the test of the shelves in the source changelist
+7720d3e test: size the shelves of a parsed document from the document
+ef6a3b1 docs: replace the source changelist of the front support round
+6b5dce0 chore: lock doc changelist 202612060137-ebwf
+aedd6a9 docs: say what a walk of a declaration's events costs
+22630ab chore: unlock design round, deprecate src and unlock doc
+fb831ae test: hold every refusal of a declaration and of a row by variant
+2439b94 feat: walk the events of a declaration in `shook-schema`
+fc1a71a refactor: take the schema's test helpers from a crate beside it
+00fc002 docs: open the source changelist of the front support round
+01e487c chore: lock doc changelist 202612060137-ebwf
+6d2d4d3 docs: design the events walk and the testing crate for a front
+dd49065 docs: open the round on what a front takes from the schema
+760753d feat: read detached rows, a miss and a budget in `shook-schema`
+ff34dd5 docs: render the design of the held refusals and the split fault
+c4f6aeb chore: close design round 202612060007-bk7o
+16d9c74 chore: lock src changelist 202612060007-bk7o
+14d6ca1 docs: claim the research note in the source changelist
+7b139a3 docs: give the page and the sentence of a detached hook's timeout
+b2ab158 fix: say which of two causes a miss on a row that stops nothing has
+e731a27 test: hold the refusals of a budget and a miss word in `shook-schema`
+0227b8b docs: claim the source of the held refusals and the split fault
+5f06fca chore: lock doc changelist 202612060007-bk7o

@@ -1,0 +1,8 @@
+# shook-schema-testing
+
+What a test of a front takes of `shook-schema`: a declaration or a manifest
+parsed from text in memory, a declaration read, a manifest checked against it,
+and a refusal as its key and its words. Taken as a dev-dependency by the tests
+of a front and by the schema's own, so none keeps a copy. It reads no file and
+runs nothing, and needs `std` for the heap the tests lend the parser. On
+`shook-schema`, `renki-manifest` and `tomlfuse-parse`.

@@ -19,7 +19,7 @@ use renki_config::{
 };
 
 use crate::row::base_of;
-use crate::{Doors, Event, Stdin};
+use crate::{Doors, Event, Events, Stdin};
 
 /// Why a declaration does not read, at the dotted key it stands at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -147,6 +147,9 @@ impl<'a, St: Store> Declaration<'a, St> {
                 ("doors", true, Maybe::Is(lit)) => {
                     doors_of::<St>(key, lit, Maybe::Isnt).map(|list| doors = Maybe::Is(list))
                 },
+                ("events" | "row", true, Maybe::Is(lit)) if key == top => {
+                    Outcome::Err(not_a_table::<St>(key, lit))
+                },
                 ("events", ..) => event_key::<St>(&doc, key, rest, value),
                 ("row", ..) => row_key::<St>(key, rest, value),
                 _ => Outcome::Err(BadDeclaration::UnknownKey(key)),
@@ -193,6 +196,13 @@ impl<'a, St: Store> Declaration<'a, St> {
     /// The front's doors, in the declaration's order.
     pub fn doors(&self) -> Doors<'a, St> {
         Doors::of(self.doors)
+    }
+
+    /// Every event the declaration holds, each once, as its name and what the
+    /// declaration says of it, in the order the store lists the events'
+    /// `blocks` keys.
+    pub fn events(&self) -> Events<'a, St> {
+        Events::of(*self)
     }
 
     /// What the declaration says of the event `name`, where it names it.
@@ -271,6 +281,12 @@ fn is_word(name: &str) -> bool {
 /// keys at a manifest's top, `meta` and `name`.
 fn is_front(name: &str) -> bool {
     is_word(name) && !matches!(name, "meta" | "name")
+}
+
+/// The refusal of the literal `lit` at `key`, where a table stands: a value of
+/// the kind `table`.
+fn not_a_table<'a, St: Store>(key: &'a str, lit: Literal<'a, St>) -> BadDeclaration<'a> {
+    BadDeclaration::WrongKind(key, BadValue::new("table", lit.got()))
 }
 
 /// The value of the field `field` of the event `event`, the one place an

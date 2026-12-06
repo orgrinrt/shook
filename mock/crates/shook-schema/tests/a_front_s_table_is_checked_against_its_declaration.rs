@@ -1,16 +1,13 @@
 //! `check` walks a front's table against its declaration and answers the
 //! first refusal, with the layer, the event, the row's place and the key.
 
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/stack.rs"]
-mod stack;
+#[path = "common/git.rs"]
+mod git;
 
-use declared::{GIT, declared};
+use git::GIT;
 use notko::{Maybe, Outcome};
 use shook_schema::check;
-use stack::stack;
+use shook_schema_testing::{declared, stack};
 
 /// What `check` answers for the manifest `files` against the front `GIT`
 /// declares: `None` where it passes, else the refusal's file, event, place,
@@ -64,7 +61,7 @@ fn fault(text: &str) -> (String, Maybe<usize>, String, String) {
 
 #[test]
 fn an_event_the_declaration_does_not_name_is_refused() {
-    let got = fault("[[git.pre-rebase]]\nname = \"a\"\nrun = [\"a\"]\n");
+    let got = fault(&shook_schema_testing::row("git", "pre-rebase", ""));
     assert_eq!(
         got,
         (
@@ -179,7 +176,11 @@ fn every_kind_renki_config_names_is_checked_as_a_row_key() {
 
 #[test]
 fn paths_on_an_event_that_touches_none_is_refused() {
-    let got = fault("[[git.pre-push]]\nname = \"a\"\nrun = [\"a\"]\npaths = [\"*\"]\n");
+    let got = fault(&shook_schema_testing::row(
+        "git",
+        "pre-push",
+        "paths = [\"*\"]\n",
+    ));
     assert_eq!(
         (got.2.as_str(), got.3.as_str()),
         ("git.pre-push.0.paths", "PathsUntouched")
@@ -188,7 +189,11 @@ fn paths_on_an_event_that_touches_none_is_refused() {
 
 #[test]
 fn stdin_on_an_event_whose_stdin_the_platform_fixes_is_refused() {
-    let got = fault("[[git.pre-push]]\nname = \"a\"\nrun = [\"a\"]\nstdin = \"none\"\n");
+    let got = fault(&shook_schema_testing::row(
+        "git",
+        "pre-push",
+        "stdin = \"none\"\n",
+    ));
     assert_eq!(
         (got.2.as_str(), got.3.as_str()),
         ("git.pre-push.0.stdin", "StdinFixed")

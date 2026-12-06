@@ -17,5 +17,5 @@ renki-config = { workspace = true }
 
 [dev-dependencies]
 renki-manifest = { workspace = true }
-tomlfuse-parse.workspace = true
+shook-schema-testing = { path = "../shook-schema-testing" }
 trybuild.workspace = true

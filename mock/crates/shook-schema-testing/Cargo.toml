@@ -1,0 +1,19 @@
+[package]
+name = "shook-schema-testing"
+version = "0.0.1"
+edition = "2024"
+publish = false
+description = "What a test of a front takes of shook-schema: a declaration and a manifest parsed from text in memory, checked and worded."
+license = "MPL-2.0"
+repository = "https://github.com/orgrinrt/shook"
+rust-version = "1.88"
+categories = ["development-tools::testing", "config"]
+keywords = ["hooks", "manifest", "schema", "testing", "toml"]
+include = ["src/**/*.rs", "LICENSE"]
+
+[dependencies]
+notko = { workspace = true }
+renki-config = { workspace = true }
+renki-manifest = { workspace = true }
+shook-schema = { path = "../shook-schema", version = "0.0.1" }
+tomlfuse-parse = { workspace = true }

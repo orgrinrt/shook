@@ -2,29 +2,21 @@
 //! `refuse` or `allow`, through renki-config's `Choice`; a row that says
 //! nothing refuses, and a row that stops nothing says nothing.
 
-#[path = "common/checked.rs"]
-mod checked;
-mod common;
-#[path = "common/declared.rs"]
-mod declared;
-#[path = "common/front.rs"]
-mod front;
-#[path = "common/refusal.rs"]
-mod refusal;
-#[path = "common/stack.rs"]
-mod stack;
+#[path = "common/claude.rs"]
+mod claude;
+#[path = "common/git.rs"]
+mod git;
 
-use checked::checked;
-use declared::GIT;
-use front::{CLAUDE, first_row, read};
+use claude::CLAUDE;
+use git::GIT;
 use notko::{Maybe, Outcome};
-use refusal::refusal;
 use renki_config::{BadValue, Choices, Got, Literal};
 use renki_manifest::Toml;
 use shook_schema::{Miss, MissWords};
+use shook_schema_testing::{checked, first_row, read, refusal};
 
 fn manifest(event: &str, extra: &str) -> String {
-    format!("name = \"m\"\n\n[[claude.{event}]]\nname = \"a\"\nrun = [\"a\"]\n{extra}")
+    shook_schema_testing::manifest("claude", event, extra)
 }
 
 #[test]
@@ -107,8 +99,8 @@ fn a_declaration_names_no_default_for_a_miss() {
 
 #[test]
 fn a_row_with_no_miss_refuses_whatever_its_front() {
-    let text = "name = \"m\"\n\n[[git.pre-commit]]\nname = \"a\"\nrun = [\"a\"]\n";
-    first_row(GIT, text, "pre-commit", |row, rule| {
+    let text = shook_schema_testing::manifest("git", "pre-commit", "");
+    first_row(GIT, &text, "pre-commit", |row, rule| {
         assert_eq!(read(row.miss(rule)), Maybe::Is(Miss::Refuse));
     });
 }
