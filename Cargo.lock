@@ -154,6 +154,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "shook-schema-testing"
+version = "0.0.1"
+dependencies = [
+ "notko",
+ "renki-config",
+ "renki-manifest",
+ "shook-schema",
+ "tomlfuse-parse",
+]
+
+[[package]]
 name = "syn"
 version = "3.0.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"

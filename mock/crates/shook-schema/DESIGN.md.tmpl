@@ -150,6 +150,19 @@ kind = "text"
   each with its `kind`, a kind of renki-config's by its name there (`bool`,
   `int`, `text`, `path`, `list`, `predicate`), built by `Declared::named`.
 
+`Declaration::events` answers `Events<'a, St>`, a walk of every event the
+declaration holds, each once, as its name and the `Event` `Declaration::event`
+answers for that name. An event is found at its `blocks` key, which a read
+declaration holds once for every event, so the walk keeps no memory of the
+names it met and costs one pass of the document's keys for each step. It walks
+in the order the store lists those keys, which for a declaration written as
+tables is the order of its tables; an event spelled with dotted keys is walked
+once too, at the place the store lists its `blocks` key. A `Declaration` is
+only built by `Declaration::read`, which refuses an event it cannot read, so
+every event the walk hands out is one `Declaration::event` answers, and a
+declaration holding no event walks none. renki-config's `FirstHeld` is not
+the walk: it walks the layers of a stack, and a declaration is one document.
+
 An event's name and a row key's name are key segments, so each is not empty
 and holds no `.`. An empty one is refused as a name outside its grammar. A
 dotted one cannot be told apart in the dotted spelling a store answers:
@@ -211,6 +224,29 @@ but `meta` and `name` in the order the layers first hold it.
 The duplicate check keeps no memory of the names it met: for each row it walks
 the rows before it again, so a manifest of n rows costs about n² / 2 row
 steps, each asking the layers' keys again.
+
+Every refusal is held by variant. Each `BadDeclaration` and each `Fault` has a
+fixture, with the key it stands at and its words, in
+`every_refusal_of_a_declaration_is_held_by_variant` and
+`every_fault_of_a_row_is_held_by_variant`, each behind a `match` that names
+every variant and has no other arm, so a variant added stops the build until
+it has a fixture. A fixture is one case of its variant; where a variant
+stands at several places, such as `Fault::PathsUntouched` on each event that
+touches no path or `Fault::StdinFixed` for each word of `Stdin`, the same
+tests walk each.
+
+## Testing a front
+
+`shook-schema-testing` is a crate beside this one, taken as a dev-dependency
+by a front's own tests. It holds what a test of a front takes of this crate:
+parsing a declaration or a manifest from text in memory through
+renki-manifest's TOML store, reading a declaration, checking a manifest
+against it, and putting a refusal into its key and its words. It is no feature
+of this crate: a feature would give the published crate two optional
+dependencies for a reader that never tests, one of them unix-only, and a build
+with every feature would reach them on every target, while a crate beside it
+leaves this crate's dependencies as they are. This crate's own tests take it
+too and keep no copy. The crate's design says what each function answers.
 
 ## The walk of first sightings is renki's
 
